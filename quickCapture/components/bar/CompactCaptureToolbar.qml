@@ -5,6 +5,7 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import "../core/Defaults.js" as Defaults
+import "../core/RecordingPresets.js" as RecordingPresets
 import "../../shared"
 
 PanelWindow {
@@ -23,6 +24,16 @@ PanelWindow {
     property bool shouldBeVisible: false
     property string expandedMode: ""
     property string selectedRecordMode: "region"
+    // Fork: recording presets (quality + size); highlighted when current settings match one
+    readonly property string activePreset: {
+        const data = root.pluginData;
+        return RecordingPresets.activeId(Defaults.get(data, "recordingPresets"), key => Defaults.get(data, key));
+    }
+    readonly property var presetTiles: [
+        { value: "light", icon: "speed", label: I18n.trFor("quickCapture", "Light") },
+        { value: "standard", icon: "hd", label: I18n.trFor("quickCapture", "Standard") },
+        { value: "max", icon: "high_quality", label: I18n.trFor("quickCapture", "Max") }
+    ]
     property var targetScreen: null
     property var pendingAction: null
 
@@ -414,6 +425,33 @@ PanelWindow {
                                 if (root.daemon)
                                     root.daemon.record(modelData.value, "", false);
                             })
+                        }
+                    }
+                }
+
+                ToolbarDivider {}
+
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: M3E.groupGap
+
+                    Repeater {
+                        model: root.presetTiles
+
+                        delegate: ToolbarTile {
+                            required property var modelData
+                            required property int index
+                            readonly property bool isSelected: root.activePreset === modelData.value
+
+                            iconName: modelData.icon
+                            label: modelData.label
+                            active: isSelected
+                            leftRadius: (isSelected || index === 0) ? root.tileOuterRadius : root.seamRadius
+                            rightRadius: (isSelected || index === root.presetTiles.length - 1) ? root.tileOuterRadius : root.seamRadius
+                            onClicked: {
+                                if (root.daemon)
+                                    root.daemon.applyRecordingPreset(modelData.value);
+                            }
                         }
                     }
                 }

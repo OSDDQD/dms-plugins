@@ -28,6 +28,7 @@ const values = {
     recordingTune: "performance",
     recordingColorRange: "limited",
     audioBitrate: "0",
+    recordingPresets: null,
     recordCursor: true,
     recordingSkipConfirm: false,
     recordSystemAudio: true,

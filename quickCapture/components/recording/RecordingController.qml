@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import qs.Common
 import qs.Services
@@ -315,6 +316,27 @@ Item {
         return args;
     }
 
+    // gsr -s scales to fit the box, upscaling smaller captures too: only pass it to shrink
+    function captureSize(activeMode) {
+        if (activeMode === "region")
+            return { w: root.regionW, h: root.regionH };
+        if (activeMode === "screen") {
+            const name = screenSource();
+            const scr = Quickshell.screens.find(s => s.name === name) ?? Quickshell.screens[0];
+            if (scr)
+                return { w: Math.round(scr.width * (scr.devicePixelRatio || 1)), h: Math.round(scr.height * (scr.devicePixelRatio || 1)) };
+        }
+        return null;
+    }
+
+    function needsDownscale(activeMode, resolution) {
+        const size = captureSize(activeMode);
+        if (!size || size.w <= 0 || size.h <= 0)
+            return true;
+        const parts = resolution.split("x").map(v => parseInt(v, 10));
+        return size.w > parts[0] || size.h > parts[1];
+    }
+
     function hasCodec(codec) {
         return root.gsrCodecs.length === 0 || root.gsrCodecs.includes(codec);
     }
@@ -325,6 +347,8 @@ Item {
         let codec = String(setting("recordingCodec") || "auto");
         if (isGif)
             return "h264";
+        if (codec !== "auto" && !hasCodec(codec))
+            codec = "auto";
         if ((activeMode === "portal" || activeMode === "window") && codec.endsWith("_hdr"))
             codec = codec.replace("_hdr", "_10bit");
         if (container === "webm" && !/^(av1|vp8|vp9)/.test(codec))
@@ -376,7 +400,7 @@ Item {
         const container = isGif ? "mp4" : root.videoFormat;
         args.push("-f", fps.toString(), "-o", root.outputPath, "-cursor", setting("recordCursor") ? "yes" : "no");
         const resolution = String(setting("recordingResolution") || "0x0");
-        if (resolution !== "0x0" && /^\d+x\d+$/.test(resolution))
+        if (resolution !== "0x0" && /^\d+x\d+$/.test(resolution) && needsDownscale(activeMode, resolution))
             args.push("-s", resolution);
         const fpsMode = String(setting("recordingFramerateMode") || "vfr");
         if (fpsMode === "cfr" || fpsMode === "vfr")

@@ -12,6 +12,7 @@ import "./components/floating"
 import "./components/history"
 import "./components/recording"
 import "./components/core/Defaults.js" as Defaults
+import "./components/core/RecordingPresets.js" as RecordingPresets
 
 PluginComponent {
     id: root
@@ -55,6 +56,19 @@ PluginComponent {
 
     function savePluginData(key, value) {
         pluginService.savePluginData(pluginId, key, value);
+    }
+
+    // Fork: write a recording preset's values into the regular recording settings
+    function applyRecordingPreset(id) {
+        const preset = RecordingPresets.get(Defaults.get(pluginData, "recordingPresets"), id);
+        if (!preset)
+            return;
+        for (const key of RecordingPresets.keys)
+            savePluginData(key, preset[key]);
+    }
+
+    function activeRecordingPreset() {
+        return RecordingPresets.activeId(Defaults.get(pluginData, "recordingPresets"), key => Defaults.get(pluginData, key));
     }
 
     function refreshAudioDevices() {
@@ -435,6 +449,13 @@ PluginComponent {
 
         function toggle(): string {
             return root.toggleMenu();
+        }
+
+        // Fork: apply a recording preset (light, standard, max); empty id prints the active one
+        function recordingPreset(id: string): string {
+            if (id)
+                root.applyRecordingPreset(id);
+            return root.activeRecordingPreset() || "custom";
         }
 
         function compactToolbar(): string {

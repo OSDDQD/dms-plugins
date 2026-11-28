@@ -5,6 +5,7 @@ import qs.Modals.FileBrowser
 import qs.Modules.Settings.Widgets
 import "../core" as Core
 import "../core/Defaults.js" as Defaults
+import "../core/RecordingPresets.js" as RecordingPresets
 
 Column {
     id: root
@@ -33,6 +34,34 @@ Column {
     property string audioBitrate: String(Defaults.values.audioBitrate)
     // Filled from `gpu-screen-recorder --info`; empty = probe failed, offer everything
     property var gpuCodecs: []
+    property var recordingPresets: null
+    readonly property var presetList: RecordingPresets.all(recordingPresets)
+    readonly property string activePreset: {
+        void recordingResolution; void recordingFramerate; void recordingCodec; void recordingBitrateMode; void recordingBitrate; void recordingQuality;
+        return RecordingPresets.activeId(recordingPresets, key => root[key]);
+    }
+
+    function applyPreset(id) {
+        const preset = RecordingPresets.get(recordingPresets, id);
+        if (!preset)
+            return;
+        for (const key of RecordingPresets.keys) {
+            root[key] = key === "recordingBitrate" ? (parseInt(preset[key], 10) || Defaults.values.recordingBitrate) : (key === "recordingFramerate" ? String(preset[key]) : preset[key]);
+            save(key, preset[key]);
+        }
+    }
+
+    function savePreset(id) {
+        const user = Object.assign({}, (recordingPresets && typeof recordingPresets === "object") ? recordingPresets : {});
+        user[id] = RecordingPresets.snapshot(key => root[key]);
+        recordingPresets = user;
+        save("recordingPresets", user);
+    }
+
+    function resetPresets() {
+        recordingPresets = null;
+        save("recordingPresets", null);
+    }
     property bool recordCursor: Defaults.values.recordCursor
     property bool recordingSkipConfirm: Defaults.values.recordingSkipConfirm
 
@@ -126,6 +155,7 @@ Column {
         recordingTune = settings.loadValue("recordingTune", Defaults.values.recordingTune);
         recordingColorRange = settings.loadValue("recordingColorRange", Defaults.values.recordingColorRange);
         audioBitrate = String(settings.loadValue("audioBitrate", Defaults.values.audioBitrate));
+        recordingPresets = settings.loadValue("recordingPresets", null);
         recordCursor = settings.loadValue("recordCursor", Defaults.values.recordCursor);
         recordingSkipConfirm = settings.loadValue("recordingSkipConfirm", Defaults.values.recordingSkipConfirm);
 
@@ -279,6 +309,31 @@ Column {
         SettingsGroup {
             width: parent.width
             slotColor: SettingsMetrics.controlColor
+
+            SettingsButtonGroupRow {
+                visible: root.gpuBackend
+                text: I18n.trFor("quickCapture", "Preset")
+                description: root.activePreset !== "" ? RecordingPresets.summary(root.presetList[root.activePreset]) : I18n.trFor("quickCapture", "Custom — the settings below match no preset.")
+                model: [I18n.trFor("quickCapture", "Light"), I18n.trFor("quickCapture", "Standard"), I18n.trFor("quickCapture", "Max")]
+                values: ["light", "standard", "max"]
+                value: root.activePreset
+                modified: false
+                resetByKeys: false
+                onValueSelected: val => root.applyPreset(val)
+            }
+
+            SettingsButtonGroupRow {
+                visible: root.gpuBackend
+                text: I18n.trFor("quickCapture", "Save Current Settings to Preset")
+                description: I18n.trFor("quickCapture", "Overwrites the preset with size, framerate, codec and quality set below. The same presets are on the Print toolbar.")
+                model: [I18n.trFor("quickCapture", "Light"), I18n.trFor("quickCapture", "Standard"), I18n.trFor("quickCapture", "Max")]
+                values: ["light", "standard", "max"]
+                value: ""
+                modified: root.recordingPresets !== null && root.recordingPresets !== undefined
+                resetByKeys: false
+                onResetRequested: root.resetPresets()
+                onValueSelected: val => root.savePreset(val)
+            }
 
             SettingsDropdownRow {
                 text: I18n.trFor("quickCapture", "Container Format")

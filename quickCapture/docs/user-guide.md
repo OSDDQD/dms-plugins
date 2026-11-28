@@ -147,6 +147,8 @@ Everything below is encoded on the GPU by `gpu-screen-recorder` (NVENC on NVIDIA
 | **Color Range** | Limited, Full | |
 | **Audio Codec / Bitrate** | Opus, AAC, FLAC / Auto–320 kbps | WebM forces Opus, FLV forces AAC |
 
+**Presets** (fork): Light (720p, 30 FPS, H.264 4 Mbps), Standard (1080p, 60 FPS, H.264 high), Max (original, 60 FPS, HEVC 10-bit ultra). Pick one on the compact toolbar or in **Recording → Video → Preset**; it writes its values into the settings above. **Save Current Settings to Preset** overwrites a preset. IPC: `dms ipc call quickCapture recordingPreset <light|standard|max>`.
+
 > [!NOTE]
 > Window mode uses the Wayland ScreenCast portal (`gpu-screen-recorder -w portal`). If recording notifications do not pop up upon completion, go to DMS Settings > **Notifications** > **Do not disturb** and turn off **"Automatically enable while screen sharing"**.
 

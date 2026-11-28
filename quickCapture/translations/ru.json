@@ -819,7 +819,7 @@
     "Post-Capture Notification": ""
   },
   "Preset": {
-    "Preset": ""
+    "Preset": "Пресет"
   },
   "Preset %1": {
     "Preset %1": ""
@@ -1453,5 +1453,20 @@
   },
   "Record Window": {
     "Record Window": "Запись окна"
+  },
+  "Standard": {
+    "Standard": "Обычный"
+  },
+  "Max": {
+    "Max": "Максимум"
+  },
+  "Custom — the settings below match no preset.": {
+    "Custom — the settings below match no preset.": "Свои — настройки ниже не совпадают ни с одним пресетом."
+  },
+  "Save Current Settings to Preset": {
+    "Save Current Settings to Preset": "Сохранить текущие настройки в пресет"
+  },
+  "Overwrites the preset with size, framerate, codec and quality set below. The same presets are on the Print toolbar.": {
+    "Overwrites the preset with size, framerate, codec and quality set below. The same presets are on the Print toolbar.": "Перезаписывает пресет размером, частотой кадров, кодеком и качеством, заданными ниже. Те же пресеты есть на панели по Print."
   }
 }
