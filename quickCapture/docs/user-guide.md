@@ -130,6 +130,23 @@ Quick Capture supports screen recording via GPU hardware acceleration or CPU fal
   ```
 - **wf-recorder**: Lightweight CPU libx264 backend (fallback; pause/resume and internal audio mixing are not supported).
 
+### Video Formats and Quality (GPU backend)
+
+Everything below is encoded on the GPU by `gpu-screen-recorder` (NVENC on NVIDIA, VA-API on AMD/Intel); the CPU only muxes.
+
+| Setting | Values | Notes |
+| --- | --- | --- |
+| **Container Format** | MP4, MKV, MOV, WebM, FLV, GIF | GIF is recorded as H.264 and converted with ffmpeg afterwards |
+| **Video Codec** | Auto, H.264, HEVC, HEVC 10-bit, HEVC HDR, AV1, AV1 10-bit, AV1 HDR, VP8, VP9 | Only codecs listed by `gpu-screen-recorder --info` are offered. Incompatible pairs are fixed at start: WebM → AV1 (NVENC has no VP8/VP9), MOV with AV1/VP* → HEVC of the same bit depth, FLV → H.264. HDR falls back to 10-bit for window/portal capture |
+| **Bitrate Mode** | Constant Quality (QP), Variable Bitrate, Constant Bitrate | CBR uses **Video Bitrate** (2–150 Mbps) |
+| **Quality** | Ultra, Very High, High, Medium | For QP and VBR |
+| **Framerate** | 24–360 FPS | Maximum FPS in variable frame rate mode |
+| **Frame Rate Mode** | Variable, Constant | Constant is friendlier to video editors |
+| **Resolution Limit** | Original, 2160p, 1440p, 1080p, 720p, 480p | Scaled on the GPU, aspect ratio kept |
+| **Encoder Tune** | Performance, Quality | NVIDIA only |
+| **Color Range** | Limited, Full | |
+| **Audio Codec / Bitrate** | Opus, AAC, FLAC / Auto–320 kbps | WebM forces Opus, FLV forces AAC |
+
 > [!NOTE]
 > Window mode uses the Wayland ScreenCast portal (`gpu-screen-recorder -w portal`). If recording notifications do not pop up upon completion, go to DMS Settings > **Notifications** > **Do not disturb** and turn off **"Automatically enable while screen sharing"**.
 

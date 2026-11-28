@@ -35,6 +35,7 @@ Item {
     property bool hasGsrFlatpak: false
     property bool hasWfRecorder: false
     property bool isFlatpakActive: false
+    property var gsrCodecs: []
 
     property var audioInputsList: [
         {
@@ -99,11 +100,15 @@ Item {
             callback();
             return;
         }
-        Proc.runCommand("quickCapture.probeRecorders", ["sh", "-c", "command -v gpu-screen-recorder >/dev/null 2>&1 && echo gsr; flatpak info com.dec05eba.gpu_screen_recorder >/dev/null 2>&1 && echo gsr-flatpak; command -v wf-recorder >/dev/null 2>&1 && echo wf"], stdout => {
+        // Codec list comes from `gpu-screen-recorder --info` (section=video_codecs): only what this GPU can encode
+        const probe = "command -v gpu-screen-recorder >/dev/null 2>&1 && echo gsr; flatpak info com.dec05eba.gpu_screen_recorder >/dev/null 2>&1 && echo gsr-flatpak; command -v wf-recorder >/dev/null 2>&1 && echo wf; "
+            + "{ gpu-screen-recorder --info 2>/dev/null || flatpak run --command=gpu-screen-recorder com.dec05eba.gpu_screen_recorder --info 2>/dev/null; } | awk '/^section=/{s=$0; next} s==\"section=video_codecs\"{print \"codec:\" $0}'";
+        Proc.runCommand("quickCapture.probeRecorders", ["sh", "-c", probe], stdout => {
             const lines = (stdout || "").trim().split("\n");
             root.hasGsr = lines.includes("gsr");
             root.hasGsrFlatpak = lines.includes("gsr-flatpak");
             root.hasWfRecorder = lines.includes("wf");
+            root.gsrCodecs = lines.filter(l => l.startsWith("codec:")).map(l => l.substring(6).trim());
             root.binariesProbed = true;
             callback();
         });
@@ -310,6 +315,48 @@ Item {
         return args;
     }
 
+    function hasCodec(codec) {
+        return root.gsrCodecs.length === 0 || root.gsrCodecs.includes(codec);
+    }
+
+    // Codec that the chosen container and capture source can actually hold.
+    // WebM takes only VP8/VP9/AV1 (NVENC has no VP8/VP9), FLV only H.264, MOV no AV1/VP*, HDR does not work over the portal.
+    function resolveVideoCodec(activeMode, container, isGif) {
+        let codec = String(setting("recordingCodec") || "auto");
+        if (isGif)
+            return "h264";
+        if ((activeMode === "portal" || activeMode === "window") && codec.endsWith("_hdr"))
+            codec = codec.replace("_hdr", "_10bit");
+        if (container === "webm" && !/^(av1|vp8|vp9)/.test(codec))
+            codec = hasCodec("av1") ? "av1" : "vp9";
+        if (container === "flv")
+            codec = "h264";
+        if (container === "mov" && /^(av1|vp8|vp9)/.test(codec))
+            codec = codec.startsWith("av1") ? codec.replace("av1", "hevc") : "hevc";
+        return codec;
+    }
+
+    function resolveAudioCodec(container) {
+        const codec = String(setting("audioCodec") || "opus");
+        if (container === "webm")
+            return "opus";
+        if (container === "flv")
+            return "aac";
+        return codec;
+    }
+
+    function qualityArgs() {
+        const mode = String(setting("recordingBitrateMode") || "auto");
+        if (mode === "cbr") {
+            const mbps = Math.max(1, parseInt(setting("recordingBitrate"), 10) || 20);
+            return ["-bm", "cbr", "-q", String(mbps * 1000)];
+        }
+        let preset = String(setting("recordingQuality") || "very_high");
+        if (["medium", "high", "very_high", "ultra"].indexOf(preset) < 0)
+            preset = "medium";
+        return mode === "vbr" ? ["-bm", "vbr", "-q", preset] : ["-bm", "qp", "-q", preset];
+    }
+
     function gsrArgs(activeMode, geom, fps, isGif) {
         let source = "screen";
         if (activeMode === "window" || activeMode === "portal")
@@ -326,7 +373,16 @@ Item {
         const args = [...prefix, "-w", source];
         if (activeMode === "region" && geom)
             args.push("-region", geom);
+        const container = isGif ? "mp4" : root.videoFormat;
         args.push("-f", fps.toString(), "-o", root.outputPath, "-cursor", setting("recordCursor") ? "yes" : "no");
+        const resolution = String(setting("recordingResolution") || "0x0");
+        if (resolution !== "0x0" && /^\d+x\d+$/.test(resolution))
+            args.push("-s", resolution);
+        const fpsMode = String(setting("recordingFramerateMode") || "vfr");
+        if (fpsMode === "cfr" || fpsMode === "vfr")
+            args.push("-fm", fpsMode);
+        args.push("-tune", setting("recordingTune") === "quality" ? "quality" : "performance");
+        args.push("-cr", setting("recordingColorRange") === "full" ? "full" : "limited");
 
         let audioCount = 0;
         if (!isGif) {
@@ -338,13 +394,17 @@ Item {
                 args.push("-a", root.micDevice);
                 audioCount++;
             }
-            if (audioCount > 0)
-                args.push("-ac", setting("audioCodec"));
+            if (audioCount > 0) {
+                args.push("-ac", resolveAudioCodec(container));
+                const abr = parseInt(setting("audioBitrate"), 10) || 0;
+                if (abr > 0)
+                    args.push("-ab", String(abr));
+            }
         }
         root.recordedAudioCount = audioCount;
 
-        args.push("-q", setting("recordingQuality"));
-        const codec = setting("recordingCodec");
+        args.push(...qualityArgs());
+        const codec = resolveVideoCodec(activeMode, container, isGif);
         if (codec !== "auto")
             args.push("-k", codec);
         return args;
@@ -465,7 +525,7 @@ Item {
         root.recordingState = "processing";
         ToastService.showInfo(I18n.trFor("quickCapture", "Merging audio tracks..."));
         const tempOut = videoPath + ".audio_merged." + root.videoFormat;
-        const ffmpegArgs = ["ffmpeg", "-y", "-i", videoPath, "-filter_complex", "[0:a:0]anull[a0];[0:a:1]anull[a1];[a0][a1]amix=inputs=2:duration=first:normalize=0[a]", "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", tempOut];
+        const ffmpegArgs = ["ffmpeg", "-y", "-i", videoPath, "-filter_complex", "[0:a:0]anull[a0];[0:a:1]anull[a1];[a0][a1]amix=inputs=2:duration=first:normalize=0[a]", "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", root.videoFormat === "webm" ? "libopus" : "aac", "-b:a", "192k", tempOut];
 
         const finish = () => {
             root.isProcessing = false;

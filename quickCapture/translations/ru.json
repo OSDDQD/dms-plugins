@@ -1369,5 +1369,86 @@
   },
   "timed out": {
     "timed out": "превышено время ожидания"
+  },
+  "For variable frame rate this is the maximum.": {
+    "For variable frame rate this is the maximum.": "Для переменной частоты кадров это верхний предел."
+  },
+  "Frame Rate Mode": {
+    "Frame Rate Mode": "Режим частоты кадров"
+  },
+  "Constant frame rate is easier for video editors; variable skips frames when nothing changes.": {
+    "Constant frame rate is easier for video editors; variable skips frames when nothing changes.": "Постоянную частоту лучше понимают видеоредакторы; переменная пропускает кадры, когда на экране ничего не меняется."
+  },
+  "Variable": {
+    "Variable": "Переменная"
+  },
+  "Constant": {
+    "Constant": "Постоянная"
+  },
+  "Resolution Limit": {
+    "Resolution Limit": "Ограничение разрешения"
+  },
+  "Downscales on the GPU, keeping the aspect ratio.": {
+    "Downscales on the GPU, keeping the aspect ratio.": "Уменьшает картинку на видеокарте, сохраняя пропорции."
+  },
+  "Original": {
+    "Original": "Исходное"
+  },
+  "Bitrate Mode": {
+    "Bitrate Mode": "Режим битрейта"
+  },
+  "Constant quality keeps detail in motion; bitrate modes keep the file size predictable.": {
+    "Constant quality keeps detail in motion; bitrate modes keep the file size predictable.": "Постоянное качество сохраняет детали в движении; режимы битрейта дают предсказуемый размер файла."
+  },
+  "Constant Quality": {
+    "Constant Quality": "Постоянное качество"
+  },
+  "Variable Bitrate": {
+    "Variable Bitrate": "Переменный битрейт"
+  },
+  "Constant Bitrate": {
+    "Constant Bitrate": "Постоянный битрейт"
+  },
+  "Ultra": {
+    "Ultra": "Максимальное"
+  },
+  "Video Bitrate": {
+    "Video Bitrate": "Битрейт видео"
+  },
+  "Only codecs your GPU can encode are listed. 10-bit reduces banding; HDR needs HDR enabled on the monitor.": {
+    "Only codecs your GPU can encode are listed. 10-bit reduces banding; HDR needs HDR enabled on the monitor.": "В списке только кодеки, которые умеет кодировать видеокарта. 10 бит убирает полосы на градиентах; для HDR он должен быть включён на мониторе."
+  },
+  "WebM holds only AV1, VP8 or VP9: AV1 will be used.": {
+    "WebM holds only AV1, VP8 or VP9: AV1 will be used.": "WebM вмещает только AV1, VP8 или VP9: будет использован AV1."
+  },
+  "FLV holds only H.264: H.264 will be used.": {
+    "FLV holds only H.264: H.264 will be used.": "FLV вмещает только H.264: будет использован H.264."
+  },
+  "Encoder Tune": {
+    "Encoder Tune": "Настройка кодировщика"
+  },
+  "Quality spends more GPU time per frame (NVIDIA only).": {
+    "Quality spends more GPU time per frame (NVIDIA only).": "«Качество» тратит больше времени видеокарты на кадр (только NVIDIA)."
+  },
+  "Performance": {
+    "Performance": "Скорость"
+  },
+  "Color Range": {
+    "Color Range": "Цветовой диапазон"
+  },
+  "Full range may look wrong in some players and websites.": {
+    "Full range may look wrong in some players and websites.": "Полный диапазон в некоторых плеерах и на сайтах выглядит неверно."
+  },
+  "Limited": {
+    "Limited": "Ограниченный"
+  },
+  "Full": {
+    "Full": "Полный"
+  },
+  "Audio Bitrate": {
+    "Audio Bitrate": "Битрейт звука"
+  },
+  "MOV does not hold AV1 or VP8/VP9: HEVC will be used.": {
+    "MOV does not hold AV1 or VP8/VP9: HEVC will be used.": "MOV не вмещает AV1 и VP8/VP9: будет использован HEVC."
   }
 }

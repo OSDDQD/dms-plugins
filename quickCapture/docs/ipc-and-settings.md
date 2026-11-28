@@ -150,3 +150,5 @@ The following settings are registered inside the Dux Shell settings manager and 
 }
 ```
 *(Values can be customized via the Quick Capture Settings tab in Dux Shell panel settings).*
+
+Recording encoder keys (`plugin_settings.json`, key `quickCapture`): `recordingFormat` (`mp4|mkv|mov|webm|flv|gif`), `recordingCodec` (`auto|h264|hevc|hevc_10bit|hevc_hdr|av1|av1_10bit|av1_hdr|vp8|vp9`), `recordingBitrateMode` (`auto|vbr|cbr`), `recordingQuality` (`medium|high|very_high|ultra`), `recordingBitrate` (Mbps, CBR only), `recordingFramerate`, `recordingFramerateMode` (`vfr|cfr`), `recordingResolution` (`0x0` = original, or `WxH`), `recordingTune` (`performance|quality`), `recordingColorRange` (`limited|full`), `audioCodec`, `audioBitrate` (kbps, `0` = auto).

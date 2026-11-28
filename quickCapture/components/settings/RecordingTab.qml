@@ -24,6 +24,15 @@ Column {
     property string recordingFramerate: String(Defaults.values.recordingFramerate)
     property string recordingQuality: Defaults.values.recordingQuality
     property string recordingCodec: Defaults.values.recordingCodec
+    property string recordingBitrateMode: Defaults.values.recordingBitrateMode
+    property int recordingBitrate: Defaults.values.recordingBitrate
+    property string recordingFramerateMode: Defaults.values.recordingFramerateMode
+    property string recordingResolution: Defaults.values.recordingResolution
+    property string recordingTune: Defaults.values.recordingTune
+    property string recordingColorRange: Defaults.values.recordingColorRange
+    property string audioBitrate: String(Defaults.values.audioBitrate)
+    // Filled from `gpu-screen-recorder --info`; empty = probe failed, offer everything
+    property var gpuCodecs: []
     property bool recordCursor: Defaults.values.recordCursor
     property bool recordingSkipConfirm: Defaults.values.recordingSkipConfirm
 
@@ -42,6 +51,20 @@ Column {
     property bool showRegionBorder: Defaults.values.showRegionBorder
 
     readonly property bool gpuBackend: recordingBackend !== "wf-recorder"
+    readonly property var allCodecOptions: [
+        { label: I18n.trFor("quickCapture", "Auto"), value: "auto" },
+        { label: "H.264", value: "h264" },
+        { label: "HEVC (H.265)", value: "hevc" },
+        { label: "HEVC 10-bit", value: "hevc_10bit" },
+        { label: "HEVC HDR", value: "hevc_hdr" },
+        { label: "AV1", value: "av1" },
+        { label: "AV1 10-bit", value: "av1_10bit" },
+        { label: "AV1 HDR", value: "av1_hdr" },
+        { label: "VP8", value: "vp8" },
+        { label: "VP9", value: "vp9" }
+    ]
+    readonly property var codecOptions: allCodecOptions.filter(o => o.value === "auto" || o.value === root.recordingCodec || root.gpuCodecs.length === 0 || root.gpuCodecs.indexOf(o.value) >= 0)
+    readonly property bool codecAdjusted: (recordingFormat === "webm" && !/^(auto|av1|vp8|vp9)/.test(recordingCodec)) || (recordingFormat === "flv" && recordingCodec !== "auto" && recordingCodec !== "h264") || (recordingFormat === "mov" && /^(av1|vp8|vp9)/.test(recordingCodec))
     readonly property var fallbackInputs: [
         {
             label: I18n.trFor("quickCapture", "Default Microphone"),
@@ -96,6 +119,13 @@ Column {
         recordingFramerate = String(settings.loadValue("recordingFramerate", Defaults.values.recordingFramerate));
         recordingQuality = settings.loadValue("recordingQuality", Defaults.values.recordingQuality);
         recordingCodec = settings.loadValue("recordingCodec", Defaults.values.recordingCodec);
+        recordingBitrateMode = settings.loadValue("recordingBitrateMode", Defaults.values.recordingBitrateMode);
+        recordingBitrate = parseInt(settings.loadValue("recordingBitrate", Defaults.values.recordingBitrate), 10) || Defaults.values.recordingBitrate;
+        recordingFramerateMode = settings.loadValue("recordingFramerateMode", Defaults.values.recordingFramerateMode);
+        recordingResolution = settings.loadValue("recordingResolution", Defaults.values.recordingResolution);
+        recordingTune = settings.loadValue("recordingTune", Defaults.values.recordingTune);
+        recordingColorRange = settings.loadValue("recordingColorRange", Defaults.values.recordingColorRange);
+        audioBitrate = String(settings.loadValue("audioBitrate", Defaults.values.audioBitrate));
         recordCursor = settings.loadValue("recordCursor", Defaults.values.recordCursor);
         recordingSkipConfirm = settings.loadValue("recordingSkipConfirm", Defaults.values.recordingSkipConfirm);
 
@@ -124,6 +154,9 @@ Column {
         loadValue();
         if (daemon)
             daemon.refreshAudioDevices();
+        Proc.runCommand("quickCapture.listGpuCodecs", ["sh", "-c", "{ gpu-screen-recorder --info 2>/dev/null || flatpak run --command=gpu-screen-recorder com.dec05eba.gpu_screen_recorder --info 2>/dev/null; } | awk '/^section=/{s=$0; next} s==\"section=video_codecs\"{print}'"], (stdout, exitCode) => {
+            root.gpuCodecs = (stdout || "").split("\n").map(s => s.trim()).filter(s => s !== "");
+        }, 0);
     }
 
     Column {
@@ -249,8 +282,8 @@ Column {
 
             SettingsDropdownRow {
                 text: I18n.trFor("quickCapture", "Container Format")
-                options: ["MP4", "MKV", "WebM", "FLV", "GIF"]
-                optionValues: ["mp4", "mkv", "webm", "flv", "gif"]
+                options: ["MP4", "MKV", "MOV", "WebM", "FLV", "GIF"]
+                optionValues: ["mp4", "mkv", "mov", "webm", "flv", "gif"]
                 currentValue: root.recordingFormat
                 modified: root.recordingFormat !== Defaults.values.recordingFormat
                 resetByKeys: false
@@ -282,32 +315,86 @@ Column {
                 }
             }
 
-            SettingsButtonGroupRow {
+            SettingsDropdownRow {
                 text: I18n.trFor("quickCapture", "Framerate")
-                model: ["30 FPS", "60 FPS", "120 FPS"]
-                values: ["30", "60", "120"]
-                value: root.recordingFramerate
+                description: I18n.trFor("quickCapture", "For variable frame rate this is the maximum.")
+                options: ["24 FPS", "30 FPS", "60 FPS", "90 FPS", "120 FPS", "144 FPS", "165 FPS", "240 FPS", "360 FPS"]
+                optionValues: ["24", "30", "60", "90", "120", "144", "165", "240", "360"]
+                currentValue: root.recordingFramerate
                 modified: root.recordingFramerate !== String(Defaults.values.recordingFramerate)
                 resetByKeys: false
                 onResetRequested: {
                     root.recordingFramerate = String(Defaults.values.recordingFramerate);
                     root.save("recordingFramerate", Defaults.values.recordingFramerate);
                 }
-                onValueSelected: val => {
+                onValueChanged: val => {
                     root.recordingFramerate = val;
                     root.save("recordingFramerate", val);
                 }
             }
 
+            SettingsButtonGroupRow {
+                visible: root.gpuBackend
+                text: I18n.trFor("quickCapture", "Frame Rate Mode")
+                description: I18n.trFor("quickCapture", "Constant frame rate is easier for video editors; variable skips frames when nothing changes.")
+                model: [I18n.trFor("quickCapture", "Variable"), I18n.trFor("quickCapture", "Constant")]
+                values: ["vfr", "cfr"]
+                value: root.recordingFramerateMode
+                modified: root.recordingFramerateMode !== Defaults.values.recordingFramerateMode
+                resetByKeys: false
+                onResetRequested: {
+                    root.recordingFramerateMode = Defaults.values.recordingFramerateMode;
+                    root.save("recordingFramerateMode", Defaults.values.recordingFramerateMode);
+                }
+                onValueSelected: val => {
+                    root.recordingFramerateMode = val;
+                    root.save("recordingFramerateMode", val);
+                }
+            }
+
             SettingsDropdownRow {
+                visible: root.gpuBackend
+                text: I18n.trFor("quickCapture", "Resolution Limit")
+                description: I18n.trFor("quickCapture", "Downscales on the GPU, keeping the aspect ratio.")
+                options: [I18n.trFor("quickCapture", "Original"), "2160p", "1440p", "1080p", "720p", "480p"]
+                optionValues: ["0x0", "3840x2160", "2560x1440", "1920x1080", "1280x720", "854x480"]
+                currentValue: root.recordingResolution
+                modified: root.recordingResolution !== Defaults.values.recordingResolution
+                resetByKeys: false
+                onResetRequested: {
+                    root.recordingResolution = Defaults.values.recordingResolution;
+                    root.save("recordingResolution", Defaults.values.recordingResolution);
+                }
+                onValueChanged: val => {
+                    root.recordingResolution = val;
+                    root.save("recordingResolution", val);
+                }
+            }
+
+            SettingsDropdownRow {
+                visible: root.gpuBackend
+                text: I18n.trFor("quickCapture", "Bitrate Mode")
+                description: I18n.trFor("quickCapture", "Constant quality keeps detail in motion; bitrate modes keep the file size predictable.")
+                options: [I18n.trFor("quickCapture", "Constant Quality"), I18n.trFor("quickCapture", "Variable Bitrate"), I18n.trFor("quickCapture", "Constant Bitrate")]
+                optionValues: ["auto", "vbr", "cbr"]
+                currentValue: root.recordingBitrateMode
+                modified: root.recordingBitrateMode !== Defaults.values.recordingBitrateMode
+                resetByKeys: false
+                onResetRequested: {
+                    root.recordingBitrateMode = Defaults.values.recordingBitrateMode;
+                    root.save("recordingBitrateMode", Defaults.values.recordingBitrateMode);
+                }
+                onValueChanged: val => {
+                    root.recordingBitrateMode = val;
+                    root.save("recordingBitrateMode", val);
+                }
+            }
+
+            SettingsDropdownRow {
+                visible: !root.gpuBackend || root.recordingBitrateMode !== "cbr"
                 text: I18n.trFor("quickCapture", "Quality")
-                options: [
-                    I18n.trFor("quickCapture", "Very High"),
-                    I18n.trFor("quickCapture", "High"),
-                    I18n.trFor("quickCapture", "Medium"),
-                    I18n.trFor("quickCapture", "Low")
-                ]
-                optionValues: ["very_high", "high", "medium", "low"]
+                options: [I18n.trFor("quickCapture", "Ultra"), I18n.trFor("quickCapture", "Very High"), I18n.trFor("quickCapture", "High"), I18n.trFor("quickCapture", "Medium")]
+                optionValues: ["ultra", "very_high", "high", "medium"]
                 currentValue: root.recordingQuality
                 modified: root.recordingQuality !== Defaults.values.recordingQuality
                 resetByKeys: false
@@ -321,17 +408,32 @@ Column {
                 }
             }
 
+            SettingsSliderRow {
+                visible: root.gpuBackend && root.recordingBitrateMode === "cbr"
+                text: I18n.trFor("quickCapture", "Video Bitrate")
+                value: root.recordingBitrate
+                minimum: 2
+                maximum: 150
+                step: 1
+                unit: " Mbps"
+                modified: root.recordingBitrate !== Defaults.values.recordingBitrate
+                resetByKeys: false
+                onResetRequested: {
+                    root.recordingBitrate = Defaults.values.recordingBitrate;
+                    root.save("recordingBitrate", Defaults.values.recordingBitrate);
+                }
+                onSliderDragFinished: finalValue => {
+                    root.recordingBitrate = finalValue;
+                    root.save("recordingBitrate", finalValue);
+                }
+            }
+
             SettingsDropdownRow {
+                visible: root.gpuBackend && root.recordingFormat !== "gif"
                 text: I18n.trFor("quickCapture", "Video Codec")
-                options: [
-                    I18n.trFor("quickCapture", "Auto"),
-                    "H.264",
-                    "HEVC (H.265)",
-                    "AV1",
-                    "VP8",
-                    "VP9"
-                ]
-                optionValues: ["auto", "h264", "hevc", "av1", "vp8", "vp9"]
+                description: I18n.trFor("quickCapture", "Only codecs your GPU can encode are listed. 10-bit reduces banding; HDR needs HDR enabled on the monitor.")
+                options: root.codecOptions.map(o => o.label)
+                optionValues: root.codecOptions.map(o => o.value)
                 currentValue: root.recordingCodec
                 modified: root.recordingCodec !== Defaults.values.recordingCodec
                 resetByKeys: false
@@ -342,6 +444,52 @@ Column {
                 onValueChanged: val => {
                     root.recordingCodec = val;
                     root.save("recordingCodec", val);
+                }
+            }
+
+            SettingsNoteRow {
+                visible: root.gpuBackend && root.codecAdjusted
+                noteIconName: "info"
+                tint: Theme.primary
+                tintBackground: Theme.withAlpha(Theme.primary, 0.08)
+                text: root.recordingFormat === "webm" ? I18n.trFor("quickCapture", "WebM holds only AV1, VP8 or VP9: AV1 will be used.") : root.recordingFormat === "mov" ? I18n.trFor("quickCapture", "MOV does not hold AV1 or VP8/VP9: HEVC will be used.") : I18n.trFor("quickCapture", "FLV holds only H.264: H.264 will be used.")
+            }
+
+            SettingsButtonGroupRow {
+                visible: root.gpuBackend
+                text: I18n.trFor("quickCapture", "Encoder Tune")
+                description: I18n.trFor("quickCapture", "Quality spends more GPU time per frame (NVIDIA only).")
+                model: [I18n.trFor("quickCapture", "Performance"), I18n.trFor("quickCapture", "Quality")]
+                values: ["performance", "quality"]
+                value: root.recordingTune
+                modified: root.recordingTune !== Defaults.values.recordingTune
+                resetByKeys: false
+                onResetRequested: {
+                    root.recordingTune = Defaults.values.recordingTune;
+                    root.save("recordingTune", Defaults.values.recordingTune);
+                }
+                onValueSelected: val => {
+                    root.recordingTune = val;
+                    root.save("recordingTune", val);
+                }
+            }
+
+            SettingsButtonGroupRow {
+                visible: root.gpuBackend
+                text: I18n.trFor("quickCapture", "Color Range")
+                description: I18n.trFor("quickCapture", "Full range may look wrong in some players and websites.")
+                model: [I18n.trFor("quickCapture", "Limited"), I18n.trFor("quickCapture", "Full")]
+                values: ["limited", "full"]
+                value: root.recordingColorRange
+                modified: root.recordingColorRange !== Defaults.values.recordingColorRange
+                resetByKeys: false
+                onResetRequested: {
+                    root.recordingColorRange = Defaults.values.recordingColorRange;
+                    root.save("recordingColorRange", Defaults.values.recordingColorRange);
+                }
+                onValueSelected: val => {
+                    root.recordingColorRange = val;
+                    root.save("recordingColorRange", val);
                 }
             }
         }
@@ -451,6 +599,24 @@ Column {
                 onValueSelected: val => {
                     root.audioCodec = val;
                     root.save("audioCodec", val);
+                }
+            }
+
+            SettingsDropdownRow {
+                visible: root.gpuBackend && (root.recordSystemAudio || root.recordMic)
+                text: I18n.trFor("quickCapture", "Audio Bitrate")
+                options: [I18n.trFor("quickCapture", "Auto"), "96 kbps", "128 kbps", "160 kbps", "192 kbps", "256 kbps", "320 kbps"]
+                optionValues: ["0", "96", "128", "160", "192", "256", "320"]
+                currentValue: root.audioBitrate
+                modified: root.audioBitrate !== String(Defaults.values.audioBitrate)
+                resetByKeys: false
+                onResetRequested: {
+                    root.audioBitrate = String(Defaults.values.audioBitrate);
+                    root.save("audioBitrate", Defaults.values.audioBitrate);
+                }
+                onValueChanged: val => {
+                    root.audioBitrate = val;
+                    root.save("audioBitrate", val);
                 }
             }
         }
