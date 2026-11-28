@@ -882,10 +882,10 @@
     "Record Microphone": ""
   },
   "Record Region": {
-    "Record Region": ""
+    "Record Region": "Запись области"
   },
   "Record Screen": {
-    "Record Screen": ""
+    "Record Screen": "Запись экрана"
   },
   "Record System Audio": {
     "Record System Audio": ""
@@ -1450,5 +1450,8 @@
   },
   "MOV does not hold AV1 or VP8/VP9: HEVC will be used.": {
     "MOV does not hold AV1 or VP8/VP9: HEVC will be used.": "MOV не вмещает AV1 и VP8/VP9: будет использован HEVC."
+  },
+  "Record Window": {
+    "Record Window": "Запись окна"
   }
 }
