@@ -29,6 +29,9 @@ PanelWindow {
         const data = root.pluginData;
         return RecordingPresets.activeId(Defaults.get(data, "recordingPresets"), key => Defaults.get(data, key));
     }
+    property bool showMore: false
+    readonly property var moreScreenshotTargets: screenshotTargets.filter(t => t.value !== "region")
+    readonly property var moreRecordTargets: recordTargets.filter(t => t.value !== "region")
     readonly property var presetTiles: [
         { value: "light", icon: "speed", label: I18n.trFor("quickCapture", "Light") },
         { value: "standard", icon: "hd", label: I18n.trFor("quickCapture", "Standard") },
@@ -106,6 +109,7 @@ PanelWindow {
     function open() {
         root.targetScreen = CompositorService.getFocusedScreen() ?? Quickshell.screens[0] ?? null;
         root.expandedMode = "";
+        root.showMore = false;
         root.pendingAction = null;
         if (root.daemon && !root.isRecording)
             root.daemon.refreshAudioDevices();
@@ -362,8 +366,8 @@ PanelWindow {
                 acceptedButtons: Qt.AllButtons
             }
 
-            // Collapsed View (fork): every action in one row, no Screenshot/Recording step.
-            // Screenshot targets | record targets (start right away, red icons) | mic/audio toggles
+            // Collapsed View (fork): main actions only — region screenshot, region recording,
+            // recording preset (click cycles) and "More", which reveals the rest in the same row.
             Row {
                 id: collapsedRow
                 anchors.centerIn: parent
@@ -384,8 +388,63 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: M3E.groupGap
 
+                    ToolbarTile {
+                        iconName: "screenshot_region"
+                        label: I18n.trFor("quickCapture", "Screenshot")
+                        leftRadius: root.tileOuterRadius
+                        rightRadius: root.seamRadius
+                        onClicked: root.dismiss(() => {
+                            if (root.daemon)
+                                root.daemon.capture("region", "edit", "", false);
+                        })
+                    }
+
+                    ToolbarTile {
+                        iconName: "fiber_manual_record"
+                        label: I18n.trFor("quickCapture", "Record")
+                        recordAccent: true
+                        leftRadius: root.seamRadius
+                        rightRadius: root.tileOuterRadius
+                        onClicked: root.dismiss(() => {
+                            if (root.daemon)
+                                root.daemon.record("region", "", false);
+                        })
+                    }
+                }
+
+                ToolbarTile {
+                    readonly property var current: root.presetTiles.find(p => p.value === root.activePreset) ?? null
+                    iconName: current ? current.icon : "tune"
+                    label: current ? current.label : I18n.trFor("quickCapture", "Custom")
+                    onClicked: {
+                        if (!root.daemon)
+                            return;
+                        const order = root.presetTiles.map(p => p.value);
+                        const next = order[(order.indexOf(root.activePreset) + 1) % order.length];
+                        root.daemon.applyRecordingPreset(next);
+                    }
+                }
+
+                ToolbarTile {
+                    iconName: root.showMore ? "chevron_left" : "more_horiz"
+                    label: root.showMore ? I18n.trFor("quickCapture", "Less") : I18n.trFor("quickCapture", "More")
+                    active: root.showMore
+                    onClicked: root.showMore = !root.showMore
+                }
+
+                Row {
+                    visible: root.showMore
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Theme.spacingXS
+
+                    ToolbarDivider {}
+
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: M3E.groupGap
+
                     Repeater {
-                        model: root.screenshotTargets
+                        model: root.moreScreenshotTargets
 
                         delegate: ToolbarTile {
                             required property var modelData
@@ -394,7 +453,7 @@ PanelWindow {
                             iconName: modelData.icon
                             label: modelData.label
                             leftRadius: index === 0 ? root.tileOuterRadius : root.seamRadius
-                            rightRadius: index === root.screenshotTargets.length - 1 ? root.tileOuterRadius : root.seamRadius
+                            rightRadius: index === root.moreScreenshotTargets.length - 1 ? root.tileOuterRadius : root.seamRadius
                             onClicked: root.dismiss(() => {
                                 if (root.daemon)
                                     root.daemon.capture(modelData.value, "edit", "", false);
@@ -403,24 +462,24 @@ PanelWindow {
                     }
                 }
 
-                ToolbarDivider {}
+                    ToolbarDivider {}
 
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: M3E.groupGap
 
                     Repeater {
-                        model: root.recordTargets
+                        model: root.moreRecordTargets
 
                         delegate: ToolbarTile {
                             required property var modelData
                             required property int index
+                            recordAccent: true
 
                             iconName: modelData.icon
                             label: modelData.recordLabel
-                            recordAccent: true
                             leftRadius: index === 0 ? root.tileOuterRadius : root.seamRadius
-                            rightRadius: index === root.recordTargets.length - 1 ? root.tileOuterRadius : root.seamRadius
+                            rightRadius: index === root.moreRecordTargets.length - 1 ? root.tileOuterRadius : root.seamRadius
                             onClicked: root.dismiss(() => {
                                 if (root.daemon)
                                     root.daemon.record(modelData.value, "", false);
@@ -429,63 +488,37 @@ PanelWindow {
                     }
                 }
 
-                ToolbarDivider {}
+                    ToolbarDivider {
+                        visible: root.recordingHasAudio && !root.recordingIsGif
+                    }
 
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: M3E.groupGap
+                    Row {
+                        visible: root.recordingHasAudio && !root.recordingIsGif
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: M3E.groupGap
 
-                    Repeater {
-                        model: root.presetTiles
-
-                        delegate: ToolbarTile {
-                            required property var modelData
-                            required property int index
-                            readonly property bool isSelected: root.activePreset === modelData.value
-
-                            iconName: modelData.icon
-                            label: modelData.label
-                            active: isSelected
-                            leftRadius: (isSelected || index === 0) ? root.tileOuterRadius : root.seamRadius
-                            rightRadius: (isSelected || index === root.presetTiles.length - 1) ? root.tileOuterRadius : root.seamRadius
+                        ToolbarTile {
+                            iconName: (root.recorder && root.recorder.recordMic) ? "mic" : "mic_off"
+                            label: I18n.trFor("quickCapture", "Mic")
+                            active: root.recorder ? root.recorder.recordMic : false
+                            leftRadius: root.tileOuterRadius
+                            rightRadius: root.seamRadius
                             onClicked: {
-                                if (root.daemon)
-                                    root.daemon.applyRecordingPreset(modelData.value);
+                                if (root.daemon && root.recorder)
+                                    root.daemon.savePluginData("recordMic", !root.recorder.recordMic);
                             }
                         }
-                    }
-                }
 
-                ToolbarDivider {
-                    visible: root.recordingHasAudio && !root.recordingIsGif
-                }
-
-                Row {
-                    visible: root.recordingHasAudio && !root.recordingIsGif
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: M3E.groupGap
-
-                    ToolbarTile {
-                        iconName: (root.recorder && root.recorder.recordMic) ? "mic" : "mic_off"
-                        label: I18n.trFor("quickCapture", "Mic")
-                        active: root.recorder ? root.recorder.recordMic : false
-                        leftRadius: root.tileOuterRadius
-                        rightRadius: root.seamRadius
-                        onClicked: {
-                            if (root.daemon && root.recorder)
-                                root.daemon.savePluginData("recordMic", !root.recorder.recordMic);
-                        }
-                    }
-
-                    ToolbarTile {
-                        iconName: (root.recorder && root.recorder.recordAudio) ? "volume_up" : "volume_off"
-                        label: I18n.trFor("quickCapture", "Audio")
-                        active: root.recorder ? root.recorder.recordAudio : false
-                        leftRadius: root.seamRadius
-                        rightRadius: root.tileOuterRadius
-                        onClicked: {
-                            if (root.daemon && root.recorder)
-                                root.daemon.savePluginData("recordSystemAudio", !root.recorder.recordAudio);
+                        ToolbarTile {
+                            iconName: (root.recorder && root.recorder.recordAudio) ? "volume_up" : "volume_off"
+                            label: I18n.trFor("quickCapture", "Audio")
+                            active: root.recorder ? root.recorder.recordAudio : false
+                            leftRadius: root.seamRadius
+                            rightRadius: root.tileOuterRadius
+                            onClicked: {
+                                if (root.daemon && root.recorder)
+                                    root.daemon.savePluginData("recordSystemAudio", !root.recorder.recordAudio);
+                            }
                         }
                     }
                 }

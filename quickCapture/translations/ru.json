@@ -1005,7 +1005,7 @@
     "Screen recording timed out or was cancelled.": ""
   },
   "Screenshot": {
-    "Screenshot": ""
+    "Screenshot": "Скриншот"
   },
   "Screenshot Copied": {
     "Screenshot Copied": ""
@@ -1468,5 +1468,14 @@
   },
   "Overwrites the preset with size, framerate, codec and quality set below. The same presets are on the Print toolbar.": {
     "Overwrites the preset with size, framerate, codec and quality set below. The same presets are on the Print toolbar.": "Перезаписывает пресет размером, частотой кадров, кодеком и качеством, заданными ниже. Те же пресеты есть на панели по Print."
+  },
+  "More": {
+    "More": "Ещё"
+  },
+  "Less": {
+    "Less": "Меньше"
+  },
+  "Record": {
+    "Record": "Запись"
   }
 }
