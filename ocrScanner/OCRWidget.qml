@@ -27,25 +27,25 @@ PluginComponent {
     property string sourceImage: ""
     property int imageTrigger: 0
     property int lastScanTime: 0
-    property var pendingPopoutAction: null
+    property var activePopout: null
 
     property bool isTemporaryAction: false
 
-    Timer {
-        id: popoutCloseTimer
-        interval: Math.max(50, (Theme.popoutAnimationDuration ?? 200) + 50)
-        onTriggered: {
-            const action = pluginRoot.pendingPopoutAction;
-            pluginRoot.pendingPopoutAction = null;
-            if (action) action();
+    function closePopoutImmediately() {
+        if (pluginRoot.attachedActive && pluginRoot.surfaceContext && typeof pluginRoot.surfaceContext.dismissExpansion === "function") {
+            pluginRoot.surfaceContext.dismissExpansion();
+        }
+        if (pluginRoot.activePopout && typeof pluginRoot.activePopout.instantClose === "function") {
+            pluginRoot.activePopout.instantClose();
+        } else {
+            pluginRoot.closePopout();
         }
     }
 
     function runAfterPopoutClosed(action) {
         pluginRoot.isTemporaryAction = true;
-        pluginRoot.pendingPopoutAction = action;
-        pluginRoot.closePopout();
-        popoutCloseTimer.restart();
+        closePopoutImmediately();
+        Qt.callLater(action);
     }
 
     readonly property string cacheDir: {
@@ -65,11 +65,10 @@ PluginComponent {
         lastScanTime = now;
 
         const tempImage = cacheDir + "/dms_ocr_input.png";
-        const getClipCmd = "mkdir -p '" + cacheDir + "' && wl-paste -t image/png > '" + tempImage + "' 2>/dev/null";
 
         Proc.runCommand(
             "get-clipboard-image",
-            ["sh", "-c", getClipCmd],
+            ["sh", "-c", 'mkdir -p "$1" && dms cl paste > "$2" 2>/dev/null', "_", cacheDir, tempImage],
             (stdout, exitCode) => {
                 if (exitCode === 0) {
                     Proc.runCommand(
@@ -253,35 +252,35 @@ PluginComponent {
         saveBrowserModal.open();
     }
 
-    horizontalBarPill: Component {
-        Item {
-            implicitWidth: horizontalRow.implicitWidth
-            implicitHeight: Theme.iconSize
-            anchors.verticalCenter: parent.verticalCenter
+    Component {
+        id: barPillComponent
 
+        Item {
+            readonly property int effectiveIconSize: pluginRoot.iconSize > 0 ? pluginRoot.iconSize : Theme.iconSizeSmall
+            readonly property bool isVertical: (pluginRoot.surfaceContext && pluginRoot.surfaceContext.isVertical) ? true : false
+            readonly property bool isDock: (pluginRoot.surfaceContext && pluginRoot.surfaceContext.kind === "dock") ? true : false
             property bool draggingOver: false
 
-            Row {
-                id: horizontalRow
-                spacing: Theme.spacingXS
-                anchors.verticalCenter: parent.verticalCenter
-                scale: draggingOver ? 1.2 : 1.0
-                Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
+            implicitWidth: effectiveIconSize
+            implicitHeight: (isDock || isVertical) ? effectiveIconSize : Theme.iconSize
+            anchors.verticalCenter: isVertical ? undefined : parent.verticalCenter
+            anchors.horizontalCenter: isVertical ? parent.horizontalCenter : undefined
 
-                DIcon {
-                    name: "document_scanner"
-                    size: Theme.iconSizeSmall
-                    color: draggingOver ? Theme.primary : (pluginRoot.isScanning ? Theme.primary : Theme.surfaceVariantText)
-                    anchors.verticalCenter: parent.verticalCenter
-                }
+            DIcon {
+                anchors.centerIn: parent
+                name: "document_scanner"
+                size: parent.effectiveIconSize
+                color: parent.draggingOver || pluginRoot.isScanning ? Theme.primary : Theme.surfaceText
+                scale: parent.draggingOver ? 1.2 : 1.0
+                Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
             }
 
             DropArea {
                 anchors.fill: parent
-                onEntered: draggingOver = true
-                onExited: draggingOver = false
+                onEntered: parent.draggingOver = true
+                onExited: parent.draggingOver = false
                 onDropped: (drop) => {
-                    draggingOver = false;
+                    parent.draggingOver = false;
                     let urls = [];
                     if (drop.hasUrls) {
                         urls = drop.urls.map(url => url.toString());
@@ -308,10 +307,12 @@ PluginComponent {
         }
     }
 
+    horizontalBarPill: barPillComponent
+    verticalBarPill: barPillComponent
+
     FileBrowserModal {
         id: fileBrowserModal
         browserTitle: "Select Image to Scan"
-        browserIcon: "image"
         fileExtensions: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp"]
         onFileSelected: path => {
             pluginRoot.isScanning = true;
@@ -329,7 +330,6 @@ PluginComponent {
     FileBrowserModal {
         id: saveBrowserModal
         browserTitle: "Save OCR Result"
-        browserIcon: "save"
         saveMode: true
         defaultFileName: "ocr_result.txt"
         fileExtensions: ["*.txt"]
@@ -361,17 +361,15 @@ PluginComponent {
         onDialogClosed: isSaving = false
     }
 
-    verticalBarPill: horizontalBarPill
-
     popoutContent: Component {
         PopoutComponent {
             id: popout
             width: root.popoutWidth
             headerText: ""
-            showCloseButton: false
             focus: true
 
-            property var parentPopout: null
+            onParentPopoutChanged: pluginRoot.activePopout = parentPopout
+            Component.onCompleted: pluginRoot.activePopout = parentPopout
 
             Component.onDestruction: {
                 if (!pluginRoot.isSaving && !pluginRoot.isTemporaryAction && pluginRoot.pluginData && !(pluginRoot.pluginData.keepResults ?? true)) {
@@ -384,21 +382,6 @@ PluginComponent {
                 id: contentColumn
                 width: parent.width
                 spacing: Theme.spacingM
-
-                // ── Hints Section ───────────────────────────────────────────
-                HintSection {
-                    showHints: (pluginData.showHints ?? true)
-                    width: parent.width
-
-                    HintItem {
-                        icon: "file_download"
-                        text: I18n.trFor("ocrScanner", "Drop an image or URL onto the pill icon to scan it instantly")
-                    }
-                    HintItem {
-                        icon: "mouse"
-                        text: I18n.trFor("ocrScanner", "Right-click pill to scan clipboard, Middle-click to take screenshot")
-                    }
-                }
 
                 // ── Two Columns Workspace (Image & Text) ─────────────────────
                 Row {

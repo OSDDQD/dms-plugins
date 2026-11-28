@@ -746,6 +746,9 @@
   "Open Captures Folder": {
     "Open Captures Folder": ""
   },
+  "Open Folder": {
+    "Open Folder": ""
+  },
   "Open Image": {
     "Open Image": ""
   },
@@ -1090,6 +1093,15 @@
   },
   "Show Pill Border": {
     "Show Pill Border": ""
+  },
+  "Show Recording Controls": {
+    "Show Recording Controls": ""
+  },
+  "Show Recording Dot": {
+    "Show Recording Dot": ""
+  },
+  "Show Recording Timer": {
+    "Show Recording Timer": ""
   },
   "Show Region Border": {
     "Show Region Border": ""

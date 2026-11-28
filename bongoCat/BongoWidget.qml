@@ -15,8 +15,6 @@ PluginComponent {
     pluginId: "bongoCat"
     pluginService: PluginService
 
-    readonly property bool showHints: pluginData.showHints ?? true
-
     readonly property bool isDock: root.surfaceContext?.kind === "dock"
     readonly property int effectiveIconSize: isDock ? Math.max(root.iconSize, Math.round(root.widgetThickness * 0.65)) : (root.iconSize > 0 ? Math.max(root.iconSize, 24) : 24)
     readonly property int effectiveTextSize: root.textSize > 0 ? root.textSize : Theme.fontSizeSmall
@@ -391,13 +389,13 @@ PluginComponent {
     readonly property string pixelSkinFolder: pixelSkinColor === "white" ? "pixel" : ("pixel_" + pixelSkinColor)
 
     readonly property var pixelSpriteMap: [
-        "./assets/skins/" + pixelSkinFolder + "/idle@4x.png",
-        "./assets/skins/" + pixelSkinFolder + "/left@4x.png",
-        "./assets/skins/" + pixelSkinFolder + "/right@4x.png",
-        "./assets/skins/" + pixelSkinFolder + "/both@4x.png"
+        Qt.resolvedUrl("./assets/skins/" + pixelSkinFolder + "/idle@4x.png"),
+        Qt.resolvedUrl("./assets/skins/" + pixelSkinFolder + "/left@4x.png"),
+        Qt.resolvedUrl("./assets/skins/" + pixelSkinFolder + "/right@4x.png"),
+        Qt.resolvedUrl("./assets/skins/" + pixelSkinFolder + "/both@4x.png")
     ]
-    readonly property string pixelBlinkSprite: "./assets/skins/" + pixelSkinFolder + "/blink@4x.png"
-    readonly property string pixelSleepSprite: "./assets/skins/" + pixelSkinFolder + "/sleep@4x.png"
+    readonly property string pixelBlinkSprite: Qt.resolvedUrl("./assets/skins/" + pixelSkinFolder + "/blink@4x.png")
+    readonly property string pixelSleepSprite: Qt.resolvedUrl("./assets/skins/" + pixelSkinFolder + "/sleep@4x.png")
 
     readonly property string activeSpriteSource: {
         if (root.forceSleep || root.isWaiting) return pixelSleepSprite;
@@ -414,6 +412,8 @@ PluginComponent {
     }
 
     readonly property var glyphMap: ["bc", "dc", "ba", "da"]
+    readonly property string currentCatGlyph: root.forceSleep ? root.sleepGlyph : (root.isWaiting ? root.sleepGlyph : (root.isBlinking && root.catState === 0 ? root.blinkGlyph : root.glyphMap[root.catState]))
+    readonly property real catGlyphPixelSize: Math.round(root.effectiveIconSize * root.catSize)
     readonly property int iconSize: Theme.iconSizeSmall
     readonly property int padding: Theme.spacingS
     readonly property int spacing: Theme.spacingXS
@@ -600,7 +600,7 @@ PluginComponent {
         Item {
             implicitWidth: root.isDock && !(root.showMetrics && root.metricsInBar)
                 ? root.effectiveIconSize
-                : Math.max(root.effectiveIconSize, pillContent.implicitWidth + (root.isDock ? 0 : Theme.spacingS))
+                : Math.max(root.effectiveIconSize, pillContent.implicitWidth)
             implicitHeight: Math.max(root.effectiveIconSize, pillContent.implicitHeight)
 
             MouseArea {
@@ -637,36 +637,15 @@ PluginComponent {
                 horizontalItemAlignment: Grid.AlignHCenter
                 verticalItemAlignment: Grid.AlignVCenter
 
-                Item {
+                BongoCatView {
                     id: catContainer
-                    width: root.catSkin === "pixel" ? Math.round(root.effectiveIconSize * root.catSize * 1.25) : catLabel.implicitWidth
-                    height: root.catSkin === "pixel" ? Math.round(root.effectiveIconSize * root.catSize) : catLabel.implicitHeight
-
-                    Text {
-                        id: catLabel
-                        visible: root.catSkin !== "pixel"
-                        anchors.centerIn: parent
-                        font.family: bongoFont.name
-                        font.pixelSize: Math.round(root.effectiveIconSize * root.catSize)
-                        color: root.forceSleep ? Theme.surfaceVariantText : root.resolvedCatColor
-                        opacity: root.forceSleep ? 0.5 : 1.0
-                        text: root.forceSleep ? root.sleepGlyph : (root.isWaiting ? root.sleepGlyph : (root.isBlinking && root.catState === 0 ? root.blinkGlyph : root.glyphMap[root.catState]))
-                        transform: Translate { y: root.catYOffset }
-                    }
-
-                    Image {
-                        id: catPixelSprite
-                        visible: root.catSkin === "pixel"
-                        anchors.centerIn: parent
-                        width: parent.width
-                        height: parent.height
-                        fillMode: Image.PreserveAspectFit
-                        smooth: false
-                        mipmap: false
-                        opacity: root.forceSleep ? 0.5 : 1.0
-                        source: root.activeSpriteSource
-                        transform: Translate { y: root.catYOffset }
-                    }
+                    skin: root.catSkin
+                    glyphText: root.currentCatGlyph
+                    targetPixelSize: root.catGlyphPixelSize
+                    catColor: root.resolvedCatColor
+                    catOpacity: root.forceSleep ? 0.5 : 1.0
+                    spriteSource: root.activeSpriteSource
+                    yOffset: root.catYOffset
                 }
 
                 StyledText {
@@ -699,7 +678,6 @@ PluginComponent {
             id: popout
             width: root.popoutWidth
             headerText: ""
-            showCloseButton: false
 
             readonly property bool isActive: !root.isWaiting && !root.forceSleep
 
@@ -1437,17 +1415,6 @@ PluginComponent {
                                     onClicked: root.saveSetting("showMetrics", !root.showMetrics)
                                 }
                             }
-                        }
-                    }
-
-                    // Hint Item
-                    HintSection {
-                        width: parent.width
-                        showHints: root.showHints
-
-                        HintItem {
-                            icon: "mouse"
-                            text: I18n.trFor("bongoCat", "Right-click bar icon to toggle sleep mode.")
                         }
                     }
                 }

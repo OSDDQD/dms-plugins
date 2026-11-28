@@ -34,7 +34,6 @@ PluginComponent {
     }
     readonly property bool pasteByDefault: (root.pluginData?.defaultAction ?? "copy") === "paste"
     readonly property bool showCopyToast: root.pluginData?.showCopyToast ?? true
-    readonly property bool showHints: root.pluginData?.showHints ?? true
 
     function getStoredSkinTone() {
         const stored = String(root.pluginData?.defaultSkinTone ?? "default");
@@ -53,6 +52,8 @@ PluginComponent {
     property var queuedEmojis: []
 
     readonly property string queuedText: queuedEmojis.join("")
+
+
 
     readonly property var categoryNames: EmojiData.getCategories()
     readonly property var categoryOrder: [
@@ -300,10 +301,11 @@ PluginComponent {
     }
 
     function handleEscape(event) {
-        if (root.queuedEmojis.length > 0)
+        if (root.queuedEmojis.length > 0) {
             root.clearQueue();
-        else
+        } else {
             root.closePicker();
+        }
         event.accepted = true;
     }
 
@@ -350,6 +352,111 @@ PluginComponent {
             implicitHeight: root.pickerHeight
             height: pickerModal.modalHeight
             focus: true
+
+            property bool variantPopupVisible: false
+            property var variantEntry: null
+            property var variantPopupOptions: []
+            property int variantSelectedIndex: 0
+            property Item variantAnchorItem: null
+            property real variantPopupX: 0
+            property real variantPopupY: 0
+            property string variantPopupPlacement: "below"
+            property real variantArrowOffsetX: 0
+
+            function updateVariantPopupPosition() {
+                if (!variantPopupVisible || !variantAnchorItem)
+                    return;
+                const mapped = variantAnchorItem.mapToItem(pickerView, 0, 0);
+                const gridMapped = emojiGrid.mapToItem(pickerView, 0, 0);
+                const itemTop = mapped.y;
+                const itemBottom = mapped.y + variantAnchorItem.height;
+                const gridTop = gridMapped.y;
+                const gridBottom = gridMapped.y + emojiGrid.height;
+
+                // If the anchored emoji item is scrolled out of the visible grid viewport, hide popup
+                if (itemBottom <= gridTop || itemTop >= gridBottom) {
+                    hideVariantPopup();
+                    return;
+                }
+
+                const popupWidth = variantPopup.width > 0 ? variantPopup.width : (variantPopupOptions.length * 40 + 16);
+                const popupHeight = variantPopup.height > 0 ? variantPopup.height : 44;
+                const arrowOffset = 10;
+
+                let px = mapped.x + (variantAnchorItem.width - popupWidth) / 2;
+                px = Math.max(Theme.spacingM, Math.min(px, pickerView.width - popupWidth - Theme.spacingM));
+
+                // Always prefer orienting toward the vertical center of the emoji area (emojiGrid)
+                const gridCenterY = gridTop + emojiGrid.height / 2;
+                const itemCenterY = mapped.y + variantAnchorItem.height / 2;
+
+                let placement = itemCenterY < gridCenterY ? "below" : "above";
+                let py = placement === "below"
+                    ? mapped.y + variantAnchorItem.height + arrowOffset
+                    : mapped.y - popupHeight - arrowOffset;
+
+                // Boundary guard checks
+                if (py < Theme.spacingM) {
+                    placement = "below";
+                    py = mapped.y + variantAnchorItem.height + arrowOffset;
+                } else if (py + popupHeight > pickerView.height - Theme.spacingM) {
+                    placement = "above";
+                    py = mapped.y - popupHeight - arrowOffset;
+                }
+
+                const anchorCenterX = mapped.x + variantAnchorItem.width / 2;
+                const safeMargin = Math.min(popupWidth / 2, (Theme.cornerRadius ?? 8) + 9);
+
+                variantPopupX = px;
+                variantPopupY = py;
+                variantPopupPlacement = placement;
+                variantArrowOffsetX = Math.max(safeMargin, Math.min(anchorCenterX - px, popupWidth - safeMargin));
+            }
+
+            function showVariantPopup(entry, item) {
+                if (!entry || !entry.variants || entry.variants.length === 0 || !item)
+                    return;
+                variantEntry = entry;
+                const variants = (entry.variants || []).filter(Boolean);
+                variantPopupOptions = [entry.emoji].concat(variants);
+                variantSelectedIndex = 0;
+                variantAnchorItem = item;
+                variantPopupVisible = true;
+                updateVariantPopupPosition();
+                variantPopup.forceActiveFocus();
+            }
+
+            function hideVariantPopup() {
+                const restoreFocus = variantPopup.activeFocus;
+                variantPopupVisible = false;
+                variantEntry = null;
+                variantAnchorItem = null;
+                variantPopupOptions = [];
+                variantSelectedIndex = 0;
+                if (restoreFocus)
+                    emojiGrid.forceActiveFocus();
+            }
+
+            function commitVariantWithPaste(index, paste) {
+                if (index < 0 || index >= variantPopupOptions.length)
+                    return;
+                const emojiToCommit = variantPopupOptions[index];
+                hideVariantPopup();
+                root.commitSingleEmoji(emojiToCommit, paste);
+            }
+
+            function commitVariantOption(index, modifiers, toggleRightClick) {
+                if (index < 0 || index >= variantPopupOptions.length)
+                    return;
+                if (!toggleRightClick && (modifiers & Qt.ShiftModifier)) {
+                    const emojiToCommit = variantPopupOptions[index];
+                    hideVariantPopup();
+                    root.appendEmoji(emojiToCommit);
+                    return;
+                }
+                const togglePaste = Boolean(toggleRightClick) || Boolean(modifiers & Qt.ControlModifier);
+                commitVariantWithPaste(index, togglePaste !== root.pasteByDefault);
+            }
 
             function focusCategory(index) {
                 const button = categoryRepeater.itemAt(index);
@@ -483,6 +590,7 @@ PluginComponent {
             }
 
             function selectCategory(category) {
+                pickerView.hideVariantPopup();
                 const restoreGridFocus = emojiGrid.activeFocus;
                 root.selectedCategory = category;
                 root.query = "";
@@ -536,18 +644,25 @@ PluginComponent {
                     return false;
 
                 if (event.key === Qt.Key_F) {
+                    pickerView.hideVariantPopup();
                     searchField.forceActiveFocus();
                     searchField.selectAll();
                     event.accepted = true;
                     return true;
                 }
                 if (event.key === Qt.Key_C) {
-                    root.commitCurrent(false);
+                    if (pickerView.variantPopupVisible)
+                        pickerView.commitVariantWithPaste(pickerView.variantSelectedIndex, false);
+                    else
+                        root.commitCurrent(false);
                     event.accepted = true;
                     return true;
                 }
                 if (event.key === Qt.Key_V) {
-                    root.commitCurrent(true);
+                    if (pickerView.variantPopupVisible)
+                        pickerView.commitVariantWithPaste(pickerView.variantSelectedIndex, true);
+                    else
+                        root.commitCurrent(true);
                     event.accepted = true;
                     return true;
                 }
@@ -579,6 +694,11 @@ PluginComponent {
                 pickerView.handleSearchTyping(event);
             }
             Keys.onEscapePressed: event => {
+                if (pickerView.variantPopupVisible) {
+                    pickerView.hideVariantPopup();
+                    event.accepted = true;
+                    return;
+                }
                 root.handleEscape(event);
             }
 
@@ -591,6 +711,7 @@ PluginComponent {
                     });
                 }
                 function onClosed() {
+                    pickerView.hideVariantPopup();
                     skinToneDropdown.closeDropdownMenu();
                 }
             }
@@ -612,7 +733,6 @@ PluginComponent {
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: Theme.spacingM
-                anchors.bottomMargin: root.showHints ? (footerBar.height + Theme.spacingXS) : 0
                 spacing: Theme.spacingS
 
                 RowLayout {
@@ -627,6 +747,7 @@ PluginComponent {
                             : I18n.trFor("emojiPicker", "Search in %1").arg(I18n.trFor("emojiPicker", root.categoryNames[root.selectedCategory]))
                         text: root.query
                         onTextChanged: {
+                            pickerView.hideVariantPopup();
                             root.query = text;
                             root.selectedIndex = 0;
                         }
@@ -745,7 +866,7 @@ PluginComponent {
                     }
 
                     StyledText {
-                        readonly property var highlightedEntry: emojiGrid.hoveredIndex >= 0 ? root.visibleEntries[emojiGrid.hoveredIndex] : (emojiGrid.activeFocus ? root.visibleEntries[root.selectedIndex] : null)
+                        readonly property var highlightedEntry: pickerView.variantPopupVisible ? pickerView.variantEntry : (emojiGrid.hoveredIndex >= 0 ? root.visibleEntries[emojiGrid.hoveredIndex] : (emojiGrid.activeFocus ? root.visibleEntries[root.selectedIndex] : null))
                         Layout.fillWidth: true
                         text: highlightedEntry ? "·  " + highlightedEntry.name : ""
                         color: Theme.surfaceText
@@ -786,7 +907,12 @@ PluginComponent {
                     property int hoveredIndex: -1
 
                     onCurrentIndexChanged: root.selectedIndex = currentIndex
-                    onModelChanged: hoveredIndex = -1
+                    onModelChanged: {
+                        hoveredIndex = -1;
+                        pickerView.hideVariantPopup();
+                    }
+                    onContentYChanged: pickerView.updateVariantPopupPosition()
+                    onContentXChanged: pickerView.updateVariantPopupPosition()
 
                     delegate: Item {
                         id: delegateItem
@@ -797,12 +923,74 @@ PluginComponent {
                         height: emojiGrid.cellHeight
 
                         Rectangle {
+                            id: emojiBox
                             anchors.fill: parent
                             anchors.margins: 4
                             radius: Theme.cornerRadius
+                            clip: true
                             color: delegateItem.isCurrent && emojiGrid.activeFocus ? Theme.withAlpha(Theme.primary, 0.16) : (emojiMouse.containsMouse ? Theme.surfaceContainerHigh : "transparent")
                             border.width: delegateItem.isCurrent && emojiGrid.activeFocus ? 2 : 0
                             border.color: Theme.primary
+
+                            readonly property bool hasVariants: Boolean(delegateItem.modelData?.variants && delegateItem.modelData.variants.length > 0)
+
+                            // Hold threshold: initial delay before progress bar starts, ensuring regular clicks never trigger hold animation
+                            Timer {
+                                id: holdThresholdTimer
+                                interval: 220
+                                repeat: false
+                                onTriggered: {
+                                    if (emojiMouse.pressed && emojiBox.hasVariants) {
+                                        emojiMouse.holdThresholdPassed = true;
+                                        holdProgressFill.startProgress();
+                                        holdTimer.restart();
+                                    }
+                                }
+                            }
+
+                            // Visual hold fill animation from left to right
+                            Rectangle {
+                                id: holdProgressFill
+                                anchors.left: parent.left
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                width: 0
+                                radius: parent.radius
+                                color: Theme.withAlpha(Theme.primary, 0.35)
+                                visible: width > 0
+
+                                PropertyAnimation {
+                                    id: fillAnim
+                                    target: holdProgressFill
+                                    property: "width"
+                                    from: 0
+                                    to: emojiBox.width
+                                    duration: 300
+                                    easing.type: Easing.Linear
+                                }
+
+                                function startProgress() {
+                                    fillAnim.stop();
+                                    holdProgressFill.width = 0;
+                                    fillAnim.start();
+                                }
+
+                                function resetProgress() {
+                                    fillAnim.stop();
+                                    holdProgressFill.width = 0;
+                                }
+                            }
+
+                            Timer {
+                                id: holdTimer
+                                interval: 300
+                                repeat: false
+                                onTriggered: {
+                                    emojiMouse.heldTriggered = true;
+                                    holdProgressFill.resetProgress();
+                                    pickerView.showVariantPopup(delegateItem.modelData, delegateItem);
+                                }
+                            }
 
                             StyledText {
                                 anchors.centerIn: parent
@@ -818,19 +1006,52 @@ PluginComponent {
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                onContainsMouseChanged: {
-                                    if (containsMouse)
-                                        emojiGrid.hoveredIndex = delegateItem.index;
-                                    else if (emojiGrid.hoveredIndex === delegateItem.index)
-                                        emojiGrid.hoveredIndex = -1;
+                                property bool heldTriggered: false
+                                property bool holdThresholdPassed: false
+
+                                function cancelHold() {
+                                    holdThresholdTimer.stop();
+                                    holdTimer.stop();
+                                    holdProgressFill.resetProgress();
                                 }
+
+                                onPressed: mouse => {
+                                    heldTriggered = false;
+                                    holdThresholdPassed = false;
+                                    const hasModifiers = Boolean(mouse.modifiers & (Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
+                                    if (mouse.button === Qt.LeftButton && !hasModifiers && emojiBox.hasVariants) {
+                                        holdThresholdTimer.restart();
+                                    }
+                                }
+
+                                onReleased: cancelHold()
+                                onCanceled: cancelHold()
+
+                                onContainsMouseChanged: {
+                                    if (containsMouse) {
+                                        emojiGrid.hoveredIndex = delegateItem.index;
+                                    } else {
+                                        if (emojiGrid.hoveredIndex === delegateItem.index)
+                                            emojiGrid.hoveredIndex = -1;
+                                        cancelHold();
+                                    }
+                                }
+
                                 onClicked: mouse => {
+                                    cancelHold();
+                                    if (heldTriggered || holdThresholdPassed) {
+                                        heldTriggered = false;
+                                        holdThresholdPassed = false;
+                                        return;
+                                    }
+                                    pickerView.hideVariantPopup();
                                     const emojiToCommit = root.effectiveEmoji(delegateItem.modelData);
                                     if (mouse.button === Qt.LeftButton && (mouse.modifiers & Qt.ShiftModifier)) {
                                         root.appendEmoji(emojiToCommit);
                                         return;
                                     }
-                                    root.commitSingleEmoji(emojiToCommit, (mouse.button === Qt.RightButton) !== root.pasteByDefault);
+                                    const togglePaste = (mouse.button === Qt.RightButton) || Boolean(mouse.modifiers & Qt.ControlModifier);
+                                    root.commitSingleEmoji(emojiToCommit, togglePaste !== root.pasteByDefault);
                                 }
                             }
                         }
@@ -840,8 +1061,30 @@ PluginComponent {
                     Keys.onPressed: event => {
                         if (pickerView.handleCommonShortcuts(event))
                             return;
+                        if (event.key === Qt.Key_Space && !(event.modifiers & (Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+                            if (event.isAutoRepeat) {
+                                event.accepted = true;
+                                return;
+                            }
+                            if (pickerView.variantPopupVisible) {
+                                pickerView.hideVariantPopup();
+                                event.accepted = true;
+                                return;
+                            }
+                            const entry = root.visibleEntries[emojiGrid.currentIndex];
+                            if (entry && entry.variants && entry.variants.length > 0 && emojiGrid.currentItem) {
+                                pickerView.showVariantPopup(entry, emojiGrid.currentItem);
+                                event.accepted = true;
+                                return;
+                            }
+                        }
                         if (pickerView.handleVimNavigation(event))
                             return;
+                        if (pickerView.variantPopupVisible && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+                            pickerView.commitVariantOption(pickerView.variantSelectedIndex, event.modifiers, false);
+                            event.accepted = true;
+                            return;
+                        }
                         if (root.handleEnter(event))
                             return;
                         if (root.handleQueueBackspace(event, true))
@@ -858,6 +1101,11 @@ PluginComponent {
                         }
                     }
                     Keys.onEscapePressed: event => {
+                        if (pickerView.variantPopupVisible) {
+                            pickerView.hideVariantPopup();
+                            event.accepted = true;
+                            return;
+                        }
                         root.handleEscape(event);
                     }
                 }
@@ -871,57 +1119,178 @@ PluginComponent {
                 }
             }
 
-            // Keyboard hints strip, styled after the DMS launcher footer.
-            Item {
-                id: footerBar
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                height: 40
-                visible: root.showHints
-                clip: true
+            // Scrim overlay: catches all clicks and hover events outside the popup to dismiss it cleanly without propagating to items beneath
+            MouseArea {
+                anchors.fill: parent
+                visible: pickerView.variantPopupVisible
+                z: 99
+                hoverEnabled: true
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: mouse => {
+                    pickerView.hideVariantPopup();
+                    mouse.accepted = true;
+                }
+            }
 
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.topMargin: -Theme.cornerRadius
-                    visible: !Theme.blurLayersActive
-                    color: Theme.withAlpha(Theme.surfaceContainerHigh, Theme.popupTransparency)
-                    radius: Theme.cornerRadius
+            // Skin tone variant selector popup
+            Rectangle {
+                id: variantPopup
+                visible: pickerView.variantPopupVisible
+                focus: pickerView.variantPopupVisible
+                z: 100
+                x: pickerView.variantPopupX
+                y: pickerView.variantPopupY
+                width: variantRow.width + Theme.spacingS * 2
+                height: 44
+                onWidthChanged: pickerView.updateVariantPopupPosition()
+                radius: Theme.cornerRadius
+                color: Theme.surfaceContainerHigh
+                border.width: 1
+                border.color: Theme.outlineVariant
+
+                Keys.onPressed: event => {
+                    const count = pickerView.variantPopupOptions.length;
+                    if (!pickerView.variantPopupVisible || count === 0)
+                        return;
+
+                    if (event.key === Qt.Key_Escape || event.key === Qt.Key_Space) {
+                        if (!event.isAutoRepeat)
+                            pickerView.hideVariantPopup();
+                        event.accepted = true;
+                        return;
+                    }
+
+                    if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
+                        event.accepted = true;
+                        return;
+                    }
+
+                    if (event.key === Qt.Key_Left || event.key === Qt.Key_H) {
+                        pickerView.variantSelectedIndex = Math.max(0, pickerView.variantSelectedIndex - 1);
+                        event.accepted = true;
+                        return;
+                    }
+
+                    if (event.key === Qt.Key_Right || event.key === Qt.Key_L) {
+                        pickerView.variantSelectedIndex = Math.min(count - 1, pickerView.variantSelectedIndex + 1);
+                        event.accepted = true;
+                        return;
+                    }
+
+                    if (event.key === Qt.Key_Home) {
+                        pickerView.variantSelectedIndex = 0;
+                        event.accepted = true;
+                        return;
+                    }
+
+                    if (event.key === Qt.Key_End) {
+                        pickerView.variantSelectedIndex = count - 1;
+                        event.accepted = true;
+                        return;
+                    }
+
+                    if (event.key >= Qt.Key_1 && event.key <= Qt.Key_6 && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+                        const targetIndex = event.key - Qt.Key_1;
+                        if (targetIndex < count) {
+                            pickerView.variantSelectedIndex = targetIndex;
+                            event.accepted = true;
+                            return;
+                        }
+                    }
+
+                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        if (!event.isAutoRepeat)
+                            pickerView.commitVariantOption(pickerView.variantSelectedIndex, event.modifiers, false);
+                        event.accepted = true;
+                    }
+                }
+
+                Canvas {
+                    id: variantArrowCanvas
+                    width: 16
+                    height: 8
+                    x: Math.round(pickerView.variantArrowOffsetX - width / 2)
+                    y: pickerView.variantPopupPlacement === "below" ? -height + 1 : parent.height - 1
+
+                    readonly property color fillColor: Theme.surfaceContainerHigh
+                    readonly property color strokeColor: Theme.outlineVariant
+                    readonly property string placement: pickerView.variantPopupPlacement
+
+                    onFillColorChanged: requestPaint()
+                    onStrokeColorChanged: requestPaint()
+                    onPlacementChanged: requestPaint()
+                    onVisibleChanged: {
+                        if (visible)
+                            requestPaint();
+                    }
+
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+
+                        const pointingUp = placement === "below";
+                        const baseY = pointingUp ? height : 0;
+                        const strokeBaseY = pointingUp ? height - 0.5 : 0.5;
+                        const tipY = pointingUp ? 1 : height - 1;
+
+                        ctx.beginPath();
+                        ctx.moveTo(1, baseY);
+                        ctx.lineTo(width / 2, tipY);
+                        ctx.lineTo(width - 1, baseY);
+                        ctx.closePath();
+                        ctx.fillStyle = fillColor;
+                        ctx.fill();
+
+                        ctx.beginPath();
+                        ctx.moveTo(1, strokeBaseY);
+                        ctx.lineTo(width / 2, tipY);
+                        ctx.lineTo(width - 1, strokeBaseY);
+                        ctx.strokeStyle = strokeColor;
+                        ctx.lineWidth = 1;
+                        ctx.lineJoin = "round";
+                        ctx.stroke();
+                    }
                 }
 
                 Row {
-                    anchors.right: parent.right
-                    anchors.rightMargin: Theme.spacingM
-                    anchors.verticalCenter: parent.verticalCenter
-                    layoutDirection: I18n.isRtl ? Qt.RightToLeft : Qt.LeftToRight
-                    spacing: Theme.spacingM
+                    id: variantRow
+                    anchors.centerIn: parent
+                    spacing: 4
 
                     Repeater {
-                        model: [
-                            { keys: "↑ ↓", label: I18n.trFor("emojiPicker", "nav"), shown: true },
-                            { keys: "↵", label: root.pasteByDefault ? I18n.trFor("emojiPicker", "Paste") : I18n.trFor("emojiPicker", "Copy"), shown: true },
-                            { keys: "Ctrl ↵", label: root.pasteByDefault ? I18n.trFor("emojiPicker", "Copy") : I18n.trFor("emojiPicker", "Paste"), shown: true },
-                            { keys: "Shift ↵", label: I18n.trFor("emojiPicker", "Queue"), shown: true },
-                            { keys: "⌫", label: I18n.trFor("emojiPicker", "Remove"), shown: root.queuedEmojis.length > 0 },
-                            { keys: "Esc", label: root.queuedEmojis.length > 0 ? I18n.trFor("emojiPicker", "Clear") : I18n.trFor("emojiPicker", "Close"), shown: true }
-                        ]
+                        model: pickerView.variantPopupOptions
 
-                        Row {
-                            required property var modelData
-                            visible: modelData.shown
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: Theme.spacingXS
-
-                            DKeycap {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: parent.modelData.keys
-                            }
+                        Rectangle {
+                            id: variantItem
+                            required property string modelData
+                            required property int index
+                            readonly property bool isSelected: variantItem.index === pickerView.variantSelectedIndex
+                            width: 36
+                            height: 36
+                            radius: Theme.cornerRadiusSmall
+                            color: variantMouse.containsMouse
+                                ? Theme.surfaceContainerHighest
+                                : (isSelected ? Theme.withAlpha(Theme.primary, 0.16) : (Theme.transparent ?? "transparent"))
+                            border.width: isSelected ? 2 : 0
+                            border.color: Theme.primary
 
                             StyledText {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: parent.modelData.label.toLocaleLowerCase()
-                                font.pixelSize: Theme.fontSizeSmall
-                                color: Theme.surfaceVariantText
+                                anchors.centerIn: parent
+                                text: root.displayEmoji(variantItem.modelData)
+                                font.family: "Noto Color Emoji"
+                                font.pixelSize: 22
+                                color: Theme.surfaceText
+                            }
+
+                            MouseArea {
+                                id: variantMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onClicked: mouse => {
+                                    pickerView.commitVariantOption(variantItem.index, mouse.modifiers, mouse.button === Qt.RightButton);
+                                }
                             }
                         }
                     }

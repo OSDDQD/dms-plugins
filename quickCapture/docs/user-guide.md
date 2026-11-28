@@ -130,6 +130,9 @@ Quick Capture supports screen recording via GPU hardware acceleration or CPU fal
   ```
 - **wf-recorder**: Lightweight CPU libx264 backend (fallback; pause/resume and internal audio mixing are not supported).
 
+> [!NOTE]
+> Window mode uses the Wayland ScreenCast portal (`gpu-screen-recorder -w portal`). If recording notifications do not pop up upon completion, go to DMS Settings > **Notifications** > **Do not disturb** and turn off **"Automatically enable while screen sharing"**.
+
 ## Upload and Share
 
 Press <kbd>Ctrl</kbd> + <kbd>U</kbd> (or the cloud button in the toolbar) to upload the edited image and copy a public link to the clipboard. <kbd>Enter</kbd> can do the same: set **Save → Action on Enter → Upload**. A notification shows the link with an **Open** action.
@@ -159,13 +162,16 @@ sh scripts/upload.sh rclone ./shot.png shot.png "OneDrive:Pictures/Screenshots"
 
 ## IPC Commands
 
-Commands that capture or open images accept `edit` or `float` as the action:
+Commands that capture or open images accept `edit`, `float`, `copy`, `save`, or `copyAndSave` as the action:
 
 ```bash
-dms ipc call quickCapture <command> [arg] edit|float
+dms ipc call quickCapture <command> [arg] edit|float|copy|save|copyAndSave
 dms ipc call quickCapture screenshot region edit
 dms ipc call quickCapture screenshot region float
+dms ipc call quickCapture screenshot full copyAndSave
 ```
+
+> **Tip (Capture & Annotate on Demand):** Using `save` or `copyAndSave` skips opening the editor immediately and sends a desktop notification (when `postNotification` is `notification` or `both`) with an **Edit** button to open the saved screenshot in the annotator if needed.
 
 | Command | Arguments | Description |
 | --- | --- | --- |

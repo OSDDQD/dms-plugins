@@ -1,174 +1,467 @@
 import QtQuick
-import QtQuick.Controls
 import Quickshell
+import qs.Common
+import qs.DCommon.Widgets
+import qs.Modals.FileBrowser
 import qs.Modules.Plugins
-import "./shared"
+import qs.Modules.Settings.Widgets
 
 PluginSettings {
     id: root
-
     pluginId: "mediaDownloader"
 
+    readonly property string defaultDownloadPathAudio: Quickshell.env("HOME") + "/Music"
+    readonly property string defaultDownloadPathVideo: Quickshell.env("HOME") + "/Videos"
+    readonly property string defaultQuickVideoFormat: "mp4"
+    readonly property string defaultQuickVideoRes: "1080p"
+    readonly property string defaultQuickAudioFormat: "mp3"
+    readonly property string defaultQuickAudioQuality: "best"
+    readonly property bool defaultSponsorBlock: true
+    readonly property bool defaultEmbedThumbnail: true
+    readonly property bool defaultCropThumbnail: false
+    readonly property bool defaultEmbedMetadata: true
+    readonly property bool defaultEmbedSubs: false
+    readonly property bool defaultLimitRate: false
+    readonly property int defaultMaxRate: 5000
 
+    property string downloadPathAudio: defaultDownloadPathAudio
+    property string downloadPathVideo: defaultDownloadPathVideo
+    property string quickVideoFormat: defaultQuickVideoFormat
+    property string quickVideoRes: defaultQuickVideoRes
+    property string quickAudioFormat: defaultQuickAudioFormat
+    property string quickAudioQuality: defaultQuickAudioQuality
+    property bool sponsorBlock: defaultSponsorBlock
+    property bool embedThumbnail: defaultEmbedThumbnail
+    property bool cropThumbnail: defaultCropThumbnail
+    property bool embedMetadata: defaultEmbedMetadata
+    property bool embedSubs: defaultEmbedSubs
+    property bool limitRate: defaultLimitRate
+    property int maxRate: defaultMaxRate
 
-    SettingsCard {
-        SectionTitle {
-            text: "General Settings"
-            icon: "settings"
+    function cleanPath(path) {
+        if (!path)
+            return "";
+        return String(path).replace(/^file:\/\//, "");
+    }
+
+    function loadSettings() {
+        if (!pluginService)
+            return;
+        downloadPathAudio = loadValue("downloadPathAudio", defaultDownloadPathAudio);
+        downloadPathVideo = loadValue("downloadPathVideo", defaultDownloadPathVideo);
+        quickVideoFormat = loadValue("quickVideoFormat", defaultQuickVideoFormat);
+        quickVideoRes = loadValue("quickVideoRes", defaultQuickVideoRes);
+        quickAudioFormat = loadValue("quickAudioFormat", defaultQuickAudioFormat);
+        quickAudioQuality = loadValue("quickAudioQuality", defaultQuickAudioQuality);
+        sponsorBlock = loadValue("sponsorBlock", defaultSponsorBlock);
+        embedThumbnail = loadValue("embedThumbnail", defaultEmbedThumbnail);
+        cropThumbnail = loadValue("cropThumbnail", defaultCropThumbnail);
+        embedMetadata = loadValue("embedMetadata", defaultEmbedMetadata);
+        embedSubs = loadValue("embedSubs", defaultEmbedSubs);
+        limitRate = loadValue("limitRate", defaultLimitRate);
+        maxRate = loadValue("maxRate", defaultMaxRate);
+        usageSection.expanded = loadValue("usageGuideExpanded", true);
+    }
+
+    Component.onCompleted: loadSettings()
+    onPluginServiceChanged: loadSettings()
+
+    Column {
+        width: parent ? parent.width : 0
+        spacing: 0
+
+        SettingsSectionLabel {
+            width: parent.width
+            text: I18n.trFor("mediaDownloader", "Download Folders")
         }
 
-        StringSettingPlus {
-            settingKey: "downloadPathAudio"
-            label: "Audio Download Folder"
-            defaultValue: Quickshell.env("HOME") + "/Music"
-            placeholder: "e.g. " + Quickshell.env("HOME") + "/Music"
-            isDirectory: true
-        }
+        SettingsGroup {
+            width: parent.width
+            slotColor: SettingsMetrics.controlColor
 
-        StringSettingPlus {
-            settingKey: "downloadPathVideo"
-            label: "Video Download Folder"
-            defaultValue: Quickshell.env("HOME") + "/Videos"
-            placeholder: "e.g. " + Quickshell.env("HOME") + "/Videos"
-            isDirectory: true
+            SettingsTextFieldRow {
+                id: audioPathField
+                text: I18n.trFor("mediaDownloader", "Audio Download Folder")
+                placeholderText: I18n.trFor("mediaDownloader", "e.g. %1").arg(Quickshell.env("HOME") + "/Music")
+                value: root.downloadPathAudio
+                modified: root.downloadPathAudio !== root.defaultDownloadPathAudio
+                resetByKeys: false
+                onResetRequested: {
+                    root.downloadPathAudio = root.defaultDownloadPathAudio;
+                    audioPathField.value = root.defaultDownloadPathAudio;
+                    root.saveValue("downloadPathAudio", root.defaultDownloadPathAudio);
+                }
+                onValueEdited: newValue => {
+                    root.downloadPathAudio = newValue;
+                    root.saveValue("downloadPathAudio", newValue);
+                }
+                actions: DActionButton {
+                    iconName: "folder_open"
+                    backgroundColor: Theme.surfaceContainerHigh
+                    iconColor: Theme.primary
+                    tooltipText: I18n.trFor("mediaDownloader", "Select Directory")
+                    onClicked: audioBrowserModal.open()
+                }
+            }
+
+            SettingsTextFieldRow {
+                id: videoPathField
+                text: I18n.trFor("mediaDownloader", "Video Download Folder")
+                placeholderText: I18n.trFor("mediaDownloader", "e.g. %1").arg(Quickshell.env("HOME") + "/Videos")
+                value: root.downloadPathVideo
+                modified: root.downloadPathVideo !== root.defaultDownloadPathVideo
+                resetByKeys: false
+                onResetRequested: {
+                    root.downloadPathVideo = root.defaultDownloadPathVideo;
+                    videoPathField.value = root.defaultDownloadPathVideo;
+                    root.saveValue("downloadPathVideo", root.defaultDownloadPathVideo);
+                }
+                onValueEdited: newValue => {
+                    root.downloadPathVideo = newValue;
+                    root.saveValue("downloadPathVideo", newValue);
+                }
+                actions: DActionButton {
+                    iconName: "folder_open"
+                    backgroundColor: Theme.surfaceContainerHigh
+                    iconColor: Theme.primary
+                    tooltipText: I18n.trFor("mediaDownloader", "Select Directory")
+                    onClicked: videoBrowserModal.open()
+                }
+            }
         }
     }
 
-    SettingsCard {
-        SectionTitle {
-            text: "Quick Video Defaults"
-            icon: "videocam"
+    Column {
+        width: parent ? parent.width : 0
+        spacing: 0
+
+        SettingsSectionLabel {
+            width: parent.width
+            text: I18n.trFor("mediaDownloader", "Video Defaults")
         }
 
-        SelectionSettingPlus {
-            settingKey: "quickVideoFormat"
-            label: "Preferred Format"
-            defaultValue: "mp4"
-            options: [
-                { label: "MP4 (Compatible)", value: "mp4" },
-                { label: "WebM (Open Format)", value: "webm" }
-            ]
-        }
+        SettingsGroup {
+            width: parent.width
+            slotColor: SettingsMetrics.controlColor
 
-        SelectionSettingPlus {
-            settingKey: "quickVideoRes"
-            label: "Max Resolution"
-            defaultValue: "1080p"
-            options: [
-                { label: "Best Available Quality", value: "best" },
-                { label: "1080p (Full HD)", value: "1080p" },
-                { label: "720p (HD)", value: "720p" },
-                { label: "480p (SD)", value: "480p" }
-            ]
-        }
-    }
+            SettingsDropdownRow {
+                text: I18n.trFor("mediaDownloader", "Preferred Format")
+                options: [
+                    I18n.trFor("mediaDownloader", "MP4 (Compatible)"),
+                    I18n.trFor("mediaDownloader", "WebM (Open Format)")
+                ]
+                optionValues: ["mp4", "webm"]
+                currentValue: root.quickVideoFormat
+                modified: root.quickVideoFormat !== root.defaultQuickVideoFormat
+                resetByKeys: false
+                onResetRequested: {
+                    root.quickVideoFormat = root.defaultQuickVideoFormat;
+                    root.saveValue("quickVideoFormat", root.defaultQuickVideoFormat);
+                }
+                onValueChanged: val => {
+                    root.quickVideoFormat = val;
+                    root.saveValue("quickVideoFormat", val);
+                }
+            }
 
-    SettingsCard {
-        SectionTitle {
-            text: "Quick Audio Defaults"
-            icon: "audiotrack"
-        }
-
-        SelectionSettingPlus {
-            settingKey: "quickAudioFormat"
-            label: "Preferred Audio Format"
-            defaultValue: "mp3"
-            options: [
-                { label: "MP3 (Most Compatible)", value: "mp3" },
-                { label: "Opus (Low Bitrate efficient)", value: "opus" },
-                { label: "FLAC (Lossless)", value: "flac" },
-                { label: "WAV (Uncompressed)", value: "wav" }
-            ]
-        }
-
-        SelectionSettingPlus {
-            settingKey: "quickAudioQuality"
-            label: "Audio Quality"
-            defaultValue: "best"
-            options: [
-                { label: "Best Available Quality", value: "best" },
-                { label: "320 kbps (High Quality)", value: "320k" },
-                { label: "192 kbps (Medium Quality)", value: "192k" },
-                { label: "128 kbps (Low Quality)", value: "128k" }
-            ]
+            SettingsDropdownRow {
+                text: I18n.trFor("mediaDownloader", "Max Resolution")
+                options: [
+                    I18n.trFor("mediaDownloader", "Best Available Quality"),
+                    I18n.trFor("mediaDownloader", "1080p (Full HD)"),
+                    I18n.trFor("mediaDownloader", "720p (HD)"),
+                    I18n.trFor("mediaDownloader", "480p (SD)")
+                ]
+                optionValues: ["best", "1080p", "720p", "480p"]
+                currentValue: root.quickVideoRes
+                modified: root.quickVideoRes !== root.defaultQuickVideoRes
+                resetByKeys: false
+                onResetRequested: {
+                    root.quickVideoRes = root.defaultQuickVideoRes;
+                    root.saveValue("quickVideoRes", root.defaultQuickVideoRes);
+                }
+                onValueChanged: val => {
+                    root.quickVideoRes = val;
+                    root.saveValue("quickVideoRes", val);
+                }
+            }
         }
     }
 
-    SettingsCard {
-        SectionTitle {
-            text: "Advanced Downloader Settings"
-            icon: "tune"
+    Column {
+        width: parent ? parent.width : 0
+        spacing: 0
+
+        SettingsSectionLabel {
+            width: parent.width
+            text: I18n.trFor("mediaDownloader", "Audio Defaults")
         }
 
-        ToggleSettingPlus {
-            settingKey: "sponsorBlock"
-            label: "Enable SponsorBlock"
-            description: "Automatically skip sponsor blocks in YouTube videos."
-            defaultValue: true
-        }
+        SettingsGroup {
+            width: parent.width
+            slotColor: SettingsMetrics.controlColor
 
-        ToggleSettingPlus {
-            settingKey: "embedThumbnail"
-            label: "Embed Thumbnail"
-            defaultValue: true
-        }
+            SettingsDropdownRow {
+                text: I18n.trFor("mediaDownloader", "Preferred Audio Format")
+                options: [
+                    I18n.trFor("mediaDownloader", "MP3 (Most Compatible)"),
+                    I18n.trFor("mediaDownloader", "Opus (Low Bitrate efficient)"),
+                    I18n.trFor("mediaDownloader", "FLAC (Lossless)"),
+                    I18n.trFor("mediaDownloader", "WAV (Uncompressed)")
+                ]
+                optionValues: ["mp3", "opus", "flac", "wav"]
+                currentValue: root.quickAudioFormat
+                modified: root.quickAudioFormat !== root.defaultQuickAudioFormat
+                resetByKeys: false
+                onResetRequested: {
+                    root.quickAudioFormat = root.defaultQuickAudioFormat;
+                    root.saveValue("quickAudioFormat", root.defaultQuickAudioFormat);
+                }
+                onValueChanged: val => {
+                    root.quickAudioFormat = val;
+                    root.saveValue("quickAudioFormat", val);
+                }
+            }
 
-        ToggleSettingPlus {
-            settingKey: "cropThumbnail"
-            label: "Crop Thumbnail (1:1)"
-            description: "Crop the thumbnail to a perfect square before embedding."
-            defaultValue: false
-            enabled: pluginData.embedThumbnail ?? true
-        }
-
-        ToggleSettingPlus {
-            settingKey: "embedMetadata"
-            label: "Embed Metadata"
-            description: "Write metadata tags (title, artist, etc.) to the output file."
-            defaultValue: true
-        }
-
-        ToggleSettingPlus {
-            settingKey: "embedSubs"
-            label: "Embed Subtitles"
-            defaultValue: false
-        }
-
-        ToggleSettingPlus {
-            id: limitToggle
-            settingKey: "limitRate"
-            label: "Limit Download Speed"
-            description: "Throttle downloads to prevent network congestion."
-            defaultValue: false
-        }
-
-        SliderSettingPlus {
-            settingKey: "maxRate"
-            label: "Max Speed Limit"
-            defaultValue: 5000
-            minimum: 500
-            maximum: 50000
-            unit: " KB/s"
-            enabled: limitToggle.value
+            SettingsDropdownRow {
+                text: I18n.trFor("mediaDownloader", "Audio Quality")
+                options: [
+                    I18n.trFor("mediaDownloader", "Best Available Quality"),
+                    I18n.trFor("mediaDownloader", "320 kbps (High Quality)"),
+                    I18n.trFor("mediaDownloader", "192 kbps (Medium Quality)"),
+                    I18n.trFor("mediaDownloader", "128 kbps (Low Quality)")
+                ]
+                optionValues: ["best", "320k", "192k", "128k"]
+                currentValue: root.quickAudioQuality
+                modified: root.quickAudioQuality !== root.defaultQuickAudioQuality
+                resetByKeys: false
+                onResetRequested: {
+                    root.quickAudioQuality = root.defaultQuickAudioQuality;
+                    root.saveValue("quickAudioQuality", root.defaultQuickAudioQuality);
+                }
+                onValueChanged: val => {
+                    root.quickAudioQuality = val;
+                    root.saveValue("quickAudioQuality", val);
+                }
+            }
         }
     }
 
-    SettingsCard {
-        SectionTitle {
-            id: usageTitle
-            text: "Usage Guide"
-            icon: "menu_book"
+    Column {
+        width: parent ? parent.width : 0
+        spacing: 0
+
+        SettingsSectionLabel {
+            width: parent.width
+            text: I18n.trFor("mediaDownloader", "Advanced")
+        }
+
+        SettingsGroup {
+            width: parent.width
+            slotColor: SettingsMetrics.controlColor
+
+            SettingsToggleRow {
+                text: I18n.trFor("mediaDownloader", "Enable SponsorBlock")
+                description: I18n.trFor("mediaDownloader", "Automatically skip sponsor blocks in YouTube videos.")
+                checked: root.sponsorBlock
+                modified: root.sponsorBlock !== root.defaultSponsorBlock
+                resetByKeys: false
+                onResetRequested: {
+                    root.sponsorBlock = root.defaultSponsorBlock;
+                    root.saveValue("sponsorBlock", root.defaultSponsorBlock);
+                }
+                onToggled: isChecked => {
+                    root.sponsorBlock = isChecked;
+                    root.saveValue("sponsorBlock", isChecked);
+                }
+            }
+
+            SettingsToggleRow {
+                text: I18n.trFor("mediaDownloader", "Embed Thumbnail")
+                checked: root.embedThumbnail
+                modified: root.embedThumbnail !== root.defaultEmbedThumbnail
+                resetByKeys: false
+                onResetRequested: {
+                    root.embedThumbnail = root.defaultEmbedThumbnail;
+                    root.saveValue("embedThumbnail", root.defaultEmbedThumbnail);
+                }
+                onToggled: isChecked => {
+                    root.embedThumbnail = isChecked;
+                    root.saveValue("embedThumbnail", isChecked);
+                }
+            }
+
+            SettingsToggleRow {
+                text: I18n.trFor("mediaDownloader", "Crop Thumbnail (1:1)")
+                description: I18n.trFor("mediaDownloader", "Crop the thumbnail to a perfect square before embedding.")
+                checked: root.cropThumbnail
+                enabled: root.embedThumbnail
+                modified: root.cropThumbnail !== root.defaultCropThumbnail
+                resetByKeys: false
+                onResetRequested: {
+                    root.cropThumbnail = root.defaultCropThumbnail;
+                    root.saveValue("cropThumbnail", root.defaultCropThumbnail);
+                }
+                onToggled: isChecked => {
+                    root.cropThumbnail = isChecked;
+                    root.saveValue("cropThumbnail", isChecked);
+                }
+            }
+
+            SettingsToggleRow {
+                text: I18n.trFor("mediaDownloader", "Embed Metadata")
+                description: I18n.trFor("mediaDownloader", "Write metadata tags (title, artist, etc.) to the output file.")
+                checked: root.embedMetadata
+                modified: root.embedMetadata !== root.defaultEmbedMetadata
+                resetByKeys: false
+                onResetRequested: {
+                    root.embedMetadata = root.defaultEmbedMetadata;
+                    root.saveValue("embedMetadata", root.defaultEmbedMetadata);
+                }
+                onToggled: isChecked => {
+                    root.embedMetadata = isChecked;
+                    root.saveValue("embedMetadata", isChecked);
+                }
+            }
+
+            SettingsToggleRow {
+                text: I18n.trFor("mediaDownloader", "Embed Subtitles")
+                checked: root.embedSubs
+                modified: root.embedSubs !== root.defaultEmbedSubs
+                resetByKeys: false
+                onResetRequested: {
+                    root.embedSubs = root.defaultEmbedSubs;
+                    root.saveValue("embedSubs", root.defaultEmbedSubs);
+                }
+                onToggled: isChecked => {
+                    root.embedSubs = isChecked;
+                    root.saveValue("embedSubs", isChecked);
+                }
+            }
+
+            SettingsToggleRow {
+                text: I18n.trFor("mediaDownloader", "Limit Download Speed")
+                description: I18n.trFor("mediaDownloader", "Throttle downloads to prevent network congestion.")
+                checked: root.limitRate
+                modified: root.limitRate !== root.defaultLimitRate
+                resetByKeys: false
+                onResetRequested: {
+                    root.limitRate = root.defaultLimitRate;
+                    root.saveValue("limitRate", root.defaultLimitRate);
+                }
+                onToggled: isChecked => {
+                    root.limitRate = isChecked;
+                    root.saveValue("limitRate", isChecked);
+                }
+            }
+
+            SettingsSliderRow {
+                text: I18n.trFor("mediaDownloader", "Max Speed Limit")
+                minimum: 500
+                maximum: 50000
+                step: 100
+                unit: I18n.trFor("mediaDownloader", " KB/s")
+                value: root.maxRate
+                enabled: root.limitRate
+                modified: root.maxRate !== root.defaultMaxRate
+                resetByKeys: false
+                onResetRequested: {
+                    root.maxRate = root.defaultMaxRate;
+                    root.saveValue("maxRate", root.defaultMaxRate);
+                }
+                onSliderDragFinished: finalValue => {
+                    root.maxRate = finalValue;
+                    root.saveValue("maxRate", finalValue);
+                }
+            }
+        }
+    }
+
+    Column {
+        id: usageSection
+        width: parent ? parent.width : 0
+        spacing: 0
+
+        property bool expanded: true
+
+        SettingsSectionLabel {
+            width: parent.width
+            text: I18n.trFor("mediaDownloader", "How to Use")
             collapsible: true
-            settingKey: "usageGuideExpanded"
+            expanded: usageSection.expanded
+            onToggleRequested: {
+                usageSection.expanded = !usageSection.expanded;
+                if (root.pluginService)
+                    root.saveValue("usageGuideExpanded", usageSection.expanded);
+            }
         }
 
-        UsageGuide {
-            expanded: usageTitle.isExpanded
-            items: [
-                "<b>Left-click</b> the pill to open the downloader popout.",
-                "<b>Right-click</b> the pill to paste a URL from your clipboard and open the popout.",
-                "<b>Drag and drop</b> links directly onto the pill to paste and open the popout."
-            ]
+        SettingsGroup {
+            width: parent.width
+            slotColor: SettingsMetrics.controlColor
+            visible: usageSection.expanded
+
+            Repeater {
+                model: [
+                    {
+                        icon: "download",
+                        title: I18n.trFor("mediaDownloader", "Left-click"),
+                        subtitle: I18n.trFor("mediaDownloader", "Open the media downloader popout from the bar pill.")
+                    },
+                    {
+                        icon: "content_paste",
+                        title: I18n.trFor("mediaDownloader", "Right-click"),
+                        subtitle: I18n.trFor("mediaDownloader", "Paste a URL from the clipboard and open the popout.")
+                    },
+                    {
+                        icon: "drag_indicator",
+                        title: I18n.trFor("mediaDownloader", "Drag and Drop"),
+                        subtitle: I18n.trFor("mediaDownloader", "Drop a link directly onto the pill to paste it and open the popout.")
+                    }
+                ]
+
+                delegate: SettingsRow {
+                    required property var modelData
+                    iconName: modelData.icon
+                    iconBox: true
+                    title: modelData.title
+                    subtitle: modelData.subtitle
+                }
+            }
+        }
+    }
+
+    FileBrowserSurfaceModal {
+        id: audioBrowserModal
+        browserTitle: I18n.trFor("mediaDownloader", "Audio Download Folder")
+        browserType: "folder_picker"
+        folderMode: true
+        saveMode: false
+        revealPath: root.downloadPathAudio !== "" ? root.downloadPathAudio : ""
+        onAccepted: paths => {
+            if (paths && paths.length > 0) {
+                const cleaned = root.cleanPath(paths[0]);
+                root.downloadPathAudio = cleaned;
+                audioPathField.value = cleaned;
+                root.saveValue("downloadPathAudio", cleaned);
+            }
+        }
+    }
+
+    FileBrowserSurfaceModal {
+        id: videoBrowserModal
+        browserTitle: I18n.trFor("mediaDownloader", "Video Download Folder")
+        browserType: "folder_picker"
+        folderMode: true
+        saveMode: false
+        revealPath: root.downloadPathVideo !== "" ? root.downloadPathVideo : ""
+        onAccepted: paths => {
+            if (paths && paths.length > 0) {
+                const cleaned = root.cleanPath(paths[0]);
+                root.downloadPathVideo = cleaned;
+                videoPathField.value = cleaned;
+                root.saveValue("downloadPathVideo", cleaned);
+            }
         }
     }
 }

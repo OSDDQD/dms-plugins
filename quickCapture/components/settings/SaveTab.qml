@@ -1,359 +1,558 @@
 import QtQuick
 import qs.Common
-import "../../shared"
+import qs.DCommon.Widgets
+import qs.Modals.FileBrowser
+import qs.Modules.Settings.Widgets
 import "../core" as Core
 import "../core/Defaults.js" as Defaults
 
-SettingsGroup {
+Column {
     id: root
 
     property QtObject config: null
+    property var settings: null
 
-    SettingsSection {
-        title: I18n.trFor("quickCapture", "Save")
-        icon: "save"
+    width: parent ? parent.width : 0
+    spacing: Theme.spacingM
 
-        ButtonGroupSettingPlus {
-            settingKey: "doneAction"
-            label: I18n.trFor("quickCapture", "Action on %1").arg("Enter")
-            options: [
-                {
-                    label: I18n.trFor("quickCapture", "Copy"),
-                    value: "clipboard"
-                },
-                {
-                    label: I18n.trFor("quickCapture", "Save"),
-                    value: "file"
-                },
-                {
-                    label: I18n.trFor("quickCapture", "Copy & Save"),
-                    value: "both"
-                },
-                {
-                    label: I18n.trFor("quickCapture", "Upload"),
-                    value: "upload"
-                }
-            ]
-            defaultValue: Defaults.values.doneAction
-        }
+    property string doneAction: Defaults.values.doneAction
+    property string saveDirectory: Core.CapturePaths.defaultSaveDirectory
+    property string saveFilenamePattern: Defaults.values.saveFilenamePattern
+    property string outputFormat: Defaults.values.outputFormat
+    property int jpegQuality: Defaults.values.jpegQuality
+    property int webpQuality: Defaults.values.webpQuality
+    property string postNotification: Defaults.values.postNotification
+    property string uploadProvider: Defaults.values.uploadProvider
+    property string upload0x0Url: Defaults.values.upload0x0Url
+    property string upload0x0Token: Defaults.values.upload0x0Token
+    property bool upload0x0Secret: Defaults.values.upload0x0Secret
+    property string uploadRcloneRemote: Defaults.values.uploadRcloneRemote
+    property string uploadRcloneRcSocket: Defaults.values.uploadRcloneRcSocket
+    property string uploadLitterboxTime: Defaults.values.uploadLitterboxTime
+    property string uploadCustomCommand: Defaults.values.uploadCustomCommand
+    property string uploadProxy: Defaults.values.uploadProxy
+    property bool uploadCopyUrl: Defaults.values.uploadCopyUrl
+    property bool uploadKeepLocal: Defaults.values.uploadKeepLocal
+    property bool uploadRecordings: Defaults.values.uploadRecordings
 
-        Separator {}
+    function cleanPath(url) {
+        let path = url.toString();
+        if (path.startsWith("file://"))
+            path = path.substring(7);
+        if (path.length > 1 && path.endsWith("/"))
+            path = path.substring(0, path.length - 1);
+        return path;
+    }
 
-        StringSettingPlus {
-            settingKey: "saveDirectory"
-            label: I18n.trFor("quickCapture", "Screenshot Folder")
-            placeholder: Core.CapturePaths.defaultSaveDirectory
-            defaultValue: Core.CapturePaths.defaultSaveDirectory
-            isDirectory: true
-        }
+    function loadValue() {
+        if (!settings)
+            return;
+        doneAction = settings.loadValue("doneAction", Defaults.values.doneAction);
+        saveDirectory = settings.loadValue("saveDirectory", Core.CapturePaths.defaultSaveDirectory);
+        saveFilenamePattern = settings.loadValue("saveFilenamePattern", Defaults.values.saveFilenamePattern);
+        outputFormat = settings.loadValue("outputFormat", Defaults.values.outputFormat);
+        jpegQuality = settings.loadValue("jpegQuality", Defaults.values.jpegQuality);
+        webpQuality = settings.loadValue("webpQuality", Defaults.values.webpQuality);
+        postNotification = settings.loadValue("postNotification", Defaults.values.postNotification);
+        uploadProvider = settings.loadValue("uploadProvider", Defaults.values.uploadProvider);
+        upload0x0Url = settings.loadValue("upload0x0Url", Defaults.values.upload0x0Url);
+        upload0x0Token = settings.loadValue("upload0x0Token", Defaults.values.upload0x0Token);
+        upload0x0Secret = settings.loadValue("upload0x0Secret", Defaults.values.upload0x0Secret);
+        uploadRcloneRemote = settings.loadValue("uploadRcloneRemote", Defaults.values.uploadRcloneRemote);
+        uploadRcloneRcSocket = settings.loadValue("uploadRcloneRcSocket", Defaults.values.uploadRcloneRcSocket);
+        uploadLitterboxTime = settings.loadValue("uploadLitterboxTime", Defaults.values.uploadLitterboxTime);
+        uploadCustomCommand = settings.loadValue("uploadCustomCommand", Defaults.values.uploadCustomCommand);
+        uploadProxy = settings.loadValue("uploadProxy", Defaults.values.uploadProxy);
+        uploadCopyUrl = settings.loadValue("uploadCopyUrl", Defaults.values.uploadCopyUrl);
+        uploadKeepLocal = settings.loadValue("uploadKeepLocal", Defaults.values.uploadKeepLocal);
+        uploadRecordings = settings.loadValue("uploadRecordings", Defaults.values.uploadRecordings);
+    }
 
-        Separator {}
+    function save(key, val) {
+        if (settings)
+            settings.saveValue(key, val);
+    }
 
-        StringSettingPlus {
-            settingKey: "saveFilenamePattern"
-            label: I18n.trFor("quickCapture", "Filename Pattern")
-            placeholder: Defaults.values.saveFilenamePattern
-            defaultValue: Defaults.values.saveFilenamePattern
-        }
+    onSettingsChanged: loadValue()
+    Component.onCompleted: loadValue()
 
-        InfoText {
-            text: I18n.trFor("quickCapture", "Format tokens: %Y (Year), %y (2-digit year), %m (Month), %d (Day), %H (Hour), %M (Minute), %S (Second), {zzz} (Ms)")
-        }
+    Column {
+        width: parent.width
+        spacing: 0
 
-        Separator {}
-
-        ButtonGroupSettingPlus {
-            id: outputFormat
-            settingKey: "outputFormat"
-            label: I18n.trFor("quickCapture", "Output Format")
-            options: [
-                {
-                    label: "PNG",
-                    value: "png"
-                },
-                {
-                    label: "JPEG",
-                    value: "jpg"
-                },
-                {
-                    label: "WebP",
-                    value: "webp"
-                },
-                {
-                    label: "PDF",
-                    value: "pdf"
-                },
-                {
-                    label: "PPM",
-                    value: "ppm"
-                }
-            ]
-            defaultValue: Defaults.values.outputFormat
-        }
-
-        InfoText {
-            text: I18n.trFor("quickCapture", "Output format applies only to disk saves. Clipboard copies are always PNG.")
+        SettingsSectionLabel {
+            width: parent.width
+            text: I18n.trFor("quickCapture", "Save")
         }
 
         SettingsGroup {
-            visible: outputFormat.value === "jpg"
+            width: parent.width
+            slotColor: SettingsMetrics.controlColor
 
-            Separator {}
-
-            SliderSettingPlus {
-                settingKey: "jpegQuality"
-                label: I18n.trFor("quickCapture", "JPEG Quality")
-                defaultValue: Defaults.values.jpegQuality
-                minimum: 1
-                maximum: 100
-                unit: "%"
-                leftLabel: "1"
-                rightLabel: "100"
+            SettingsButtonGroupRow {
+                text: I18n.trFor("quickCapture", "Action on %1").arg("Enter")
+                model: [
+                    I18n.trFor("quickCapture", "Copy"),
+                    I18n.trFor("quickCapture", "Save"),
+                    I18n.trFor("quickCapture", "Copy & Save"),
+                    I18n.trFor("quickCapture", "Upload")
+                ]
+                values: ["clipboard", "file", "both", "upload"]
+                value: root.doneAction
+                modified: root.doneAction !== Defaults.values.doneAction
+                resetByKeys: false
+                onResetRequested: {
+                    root.doneAction = Defaults.values.doneAction;
+                    root.save("doneAction", Defaults.values.doneAction);
+                }
+                onValueSelected: val => {
+                    root.doneAction = val;
+                    root.save("doneAction", val);
+                }
             }
-        }
 
-        SettingsGroup {
-            visible: outputFormat.value === "webp"
+            SettingsTextFieldRow {
+                id: saveDirectoryField
+                text: I18n.trFor("quickCapture", "Screenshot Folder")
+                placeholderText: Core.CapturePaths.defaultSaveDirectory
+                value: root.saveDirectory
+                modified: root.saveDirectory !== Core.CapturePaths.defaultSaveDirectory
+                onResetRequested: {
+                    root.saveDirectory = Core.CapturePaths.defaultSaveDirectory;
+                    saveDirectoryField.value = Core.CapturePaths.defaultSaveDirectory;
+                    root.save("saveDirectory", Core.CapturePaths.defaultSaveDirectory);
+                }
+                onValueEdited: val => {
+                    root.saveDirectory = val;
+                    root.save("saveDirectory", val);
+                }
+                actions: DActionButton {
+                    iconName: "folder_open"
+                    tooltipText: I18n.trFor("quickCapture", "Browse")
+                    onClicked: saveDirBrowser.open()
+                }
+            }
 
-            Separator {}
+            SettingsTextFieldRow {
+                id: saveFilenamePatternField
+                text: I18n.trFor("quickCapture", "Filename Pattern")
+                placeholderText: Defaults.values.saveFilenamePattern
+                value: root.saveFilenamePattern
+                modified: root.saveFilenamePattern !== Defaults.values.saveFilenamePattern
+                onResetRequested: {
+                    root.saveFilenamePattern = Defaults.values.saveFilenamePattern;
+                    saveFilenamePatternField.value = Defaults.values.saveFilenamePattern;
+                    root.save("saveFilenamePattern", Defaults.values.saveFilenamePattern);
+                }
+                onValueEdited: val => {
+                    root.saveFilenamePattern = val;
+                    root.save("saveFilenamePattern", val);
+                }
+            }
 
-            SliderSettingPlus {
-                settingKey: "webpQuality"
-                label: I18n.trFor("quickCapture", "WebP Quality")
-                defaultValue: Defaults.values.webpQuality
+            SettingsNoteRow {
+                noteIconName: "info"
+                tint: Theme.primary
+                tintBackground: Theme.withAlpha(Theme.primary, 0.08)
+                text: I18n.trFor("quickCapture", "Format tokens: %Y (Year), %y (2-digit year), %m (Month), %d (Day), %H (Hour), %M (Minute), %S (Second), {zzz} (Ms)")
+            }
+
+            SettingsDropdownRow {
+                text: I18n.trFor("quickCapture", "Output Format")
+                options: ["PNG", "JPEG", "WebP", "PDF", "PPM"]
+                optionValues: ["png", "jpg", "webp", "pdf", "ppm"]
+                currentValue: root.outputFormat
+                modified: root.outputFormat !== Defaults.values.outputFormat
+                resetByKeys: false
+                onResetRequested: {
+                    root.outputFormat = Defaults.values.outputFormat;
+                    root.save("outputFormat", Defaults.values.outputFormat);
+                }
+                onValueChanged: val => {
+                    root.outputFormat = val;
+                    root.save("outputFormat", val);
+                }
+            }
+
+            SettingsNoteRow {
+                noteIconName: "info"
+                tint: Theme.primary
+                tintBackground: Theme.withAlpha(Theme.primary, 0.08)
+                text: I18n.trFor("quickCapture", "Output format applies only to disk saves. Clipboard copies are always PNG.")
+            }
+
+            SettingsSliderRow {
+                visible: root.outputFormat === "jpg"
+                text: I18n.trFor("quickCapture", "JPEG Quality")
+                value: root.jpegQuality
                 minimum: 1
                 maximum: 100
+                step: 5
                 unit: "%"
-                leftLabel: "1"
-                rightLabel: "100"
+                modified: root.jpegQuality !== Defaults.values.jpegQuality
+                resetByKeys: false
+                onResetRequested: {
+                    root.jpegQuality = Defaults.values.jpegQuality;
+                    root.save("jpegQuality", Defaults.values.jpegQuality);
+                }
+                onSliderDragFinished: finalValue => {
+                    root.jpegQuality = finalValue;
+                    root.save("jpegQuality", finalValue);
+                }
+            }
+
+            SettingsSliderRow {
+                visible: root.outputFormat === "webp"
+                text: I18n.trFor("quickCapture", "WebP Quality")
+                value: root.webpQuality
+                minimum: 1
+                maximum: 100
+                step: 5
+                unit: "%"
+                modified: root.webpQuality !== Defaults.values.webpQuality
+                resetByKeys: false
+                onResetRequested: {
+                    root.webpQuality = Defaults.values.webpQuality;
+                    root.save("webpQuality", Defaults.values.webpQuality);
+                }
+                onSliderDragFinished: finalValue => {
+                    root.webpQuality = finalValue;
+                    root.save("webpQuality", finalValue);
+                }
             }
         }
     }
 
-    SettingsSection {
-        title: I18n.trFor("quickCapture", "Upload")
-        icon: "cloud_upload"
+    Column {
+        width: parent.width
+        spacing: 0
 
-        SelectionSettingPlus {
-            id: uploadProvider
-            settingKey: "uploadProvider"
-            label: I18n.trFor("quickCapture", "Upload Provider")
-            description: I18n.trFor("quickCapture", "Where Ctrl+U and the upload button send the image. The link is copied to the clipboard.")
-            options: [
-                {
-                    label: I18n.trFor("quickCapture", "0x0.st (or compatible)"),
-                    value: "0x0"
-                },
-                {
-                    label: "catbox.moe",
-                    value: "catbox"
-                },
-                {
-                    label: I18n.trFor("quickCapture", "litterbox (temporary)"),
-                    value: "litterbox"
-                },
-                {
-                    label: I18n.trFor("quickCapture", "rclone (OneDrive, Google Drive, S3...)"),
-                    value: "rclone"
-                },
-                {
-                    label: I18n.trFor("quickCapture", "Custom command"),
-                    value: "custom"
-                }
-            ]
-            defaultValue: Defaults.values.uploadProvider
+        SettingsSectionLabel {
+            width: parent.width
+            text: I18n.trFor("quickCapture", "Upload")
         }
 
         SettingsGroup {
-            visible: uploadProvider.value === "0x0"
+            width: parent.width
+            slotColor: SettingsMetrics.controlColor
 
-            Separator {}
-
-            StringSettingPlus {
-                settingKey: "upload0x0Url"
-                label: I18n.trFor("quickCapture", "0x0 Instance")
-                placeholder: "https://0x0.st"
-                defaultValue: Defaults.values.upload0x0Url
+            SettingsDropdownRow {
+                text: I18n.trFor("quickCapture", "Upload Provider")
+                description: I18n.trFor("quickCapture", "Where Ctrl+U and the upload button send the image. The link is copied to the clipboard.")
+                options: [
+                    I18n.trFor("quickCapture", "0x0.st (or compatible)"),
+                    "catbox.moe",
+                    I18n.trFor("quickCapture", "litterbox (temporary)"),
+                    I18n.trFor("quickCapture", "rclone (OneDrive, Google Drive, S3...)"),
+                    I18n.trFor("quickCapture", "Custom command")
+                ]
+                optionValues: ["0x0", "catbox", "litterbox", "rclone", "custom"]
+                currentValue: root.uploadProvider
+                modified: root.uploadProvider !== Defaults.values.uploadProvider
+                resetByKeys: false
+                onResetRequested: {
+                    root.uploadProvider = Defaults.values.uploadProvider;
+                    root.save("uploadProvider", Defaults.values.uploadProvider);
+                }
+                onValueChanged: val => {
+                    root.uploadProvider = val;
+                    root.save("uploadProvider", val);
+                }
             }
 
-            InfoText {
+            SettingsTextFieldRow {
+                visible: root.uploadProvider === "0x0"
+                id: upload0x0UrlField
+                text: I18n.trFor("quickCapture", "0x0 Instance")
+                placeholderText: "https://0x0.st"
+                value: root.upload0x0Url
+                modified: root.upload0x0Url !== Defaults.values.upload0x0Url
+                onResetRequested: {
+                    root.upload0x0Url = Defaults.values.upload0x0Url;
+                    upload0x0UrlField.value = Defaults.values.upload0x0Url;
+                    root.save("upload0x0Url", Defaults.values.upload0x0Url);
+                }
+                onValueEdited: val => {
+                    root.upload0x0Url = val;
+                    root.save("upload0x0Url", val);
+                }
+            }
+
+            SettingsNoteRow {
+                visible: root.uploadProvider === "0x0"
+                noteIconName: "info"
+                tint: Theme.primary
+                tintBackground: Theme.withAlpha(Theme.primary, 0.08)
                 text: I18n.trFor("quickCapture", "Any The Null Pointer compatible host, e.g. https://0x0.st or https://x0.at. Files expire after days to months depending on size.")
             }
 
-            Separator {}
-
-            StringSettingPlus {
-                settingKey: "upload0x0Token"
-                label: I18n.trFor("quickCapture", "Upload Token (optional)")
-                placeholder: ""
-                defaultValue: Defaults.values.upload0x0Token
+            SettingsTextFieldRow {
+                visible: root.uploadProvider === "0x0"
+                id: upload0x0TokenField
+                text: I18n.trFor("quickCapture", "Upload Token (optional)")
+                placeholderText: ""
+                value: root.upload0x0Token
+                modified: root.upload0x0Token !== Defaults.values.upload0x0Token
+                onResetRequested: {
+                    root.upload0x0Token = Defaults.values.upload0x0Token;
+                    upload0x0TokenField.value = Defaults.values.upload0x0Token;
+                    root.save("upload0x0Token", Defaults.values.upload0x0Token);
+                }
+                onValueEdited: val => {
+                    root.upload0x0Token = val;
+                    root.save("upload0x0Token", val);
+                }
             }
 
-            InfoText {
+            SettingsNoteRow {
+                visible: root.uploadProvider === "0x0"
+                noteIconName: "info"
+                tint: Theme.primary
+                tintBackground: Theme.withAlpha(Theme.primary, 0.08)
                 text: I18n.trFor("quickCapture", "Sent as the X-Upload-Token header — for a private instance that only accepts uploads carrying it.")
             }
 
-            Separator {}
-
-            ToggleSettingPlus {
-                settingKey: "upload0x0Secret"
-                label: I18n.trFor("quickCapture", "Hard-to-Guess Links")
-                defaultValue: Defaults.values.upload0x0Secret
+            SettingsToggleRow {
+                visible: root.uploadProvider === "0x0"
+                text: I18n.trFor("quickCapture", "Hard-to-Guess Links")
+                description: I18n.trFor("quickCapture", "Adds a random secret to the link (/s/<secret>/<name>), so files cannot be found by trying short names.")
+                checked: root.upload0x0Secret
+                modified: root.upload0x0Secret !== Defaults.values.upload0x0Secret
+                resetByKeys: false
+                onResetRequested: {
+                    root.upload0x0Secret = Defaults.values.upload0x0Secret;
+                    root.save("upload0x0Secret", Defaults.values.upload0x0Secret);
+                }
+                onToggled: isChecked => {
+                    root.upload0x0Secret = isChecked;
+                    root.save("upload0x0Secret", isChecked);
+                }
             }
 
-            InfoText {
-                text: I18n.trFor("quickCapture", "Adds a random secret to the link (/s/<secret>/<name>), so files cannot be found by trying short names.")
+            SettingsTextFieldRow {
+                visible: root.uploadProvider === "rclone"
+                id: uploadRcloneRemoteField
+                text: I18n.trFor("quickCapture", "rclone Destination")
+                placeholderText: "OneDrive:Pictures/Screenshots"
+                value: root.uploadRcloneRemote
+                modified: root.uploadRcloneRemote !== Defaults.values.uploadRcloneRemote
+                onResetRequested: {
+                    root.uploadRcloneRemote = Defaults.values.uploadRcloneRemote;
+                    uploadRcloneRemoteField.value = Defaults.values.uploadRcloneRemote;
+                    root.save("uploadRcloneRemote", Defaults.values.uploadRcloneRemote);
+                }
+                onValueEdited: val => {
+                    root.uploadRcloneRemote = val;
+                    root.save("uploadRcloneRemote", val);
+                }
             }
-        }
 
-        SettingsGroup {
-            visible: uploadProvider.value === "rclone"
-
-            Separator {}
-
-            StringSettingPlus {
-                settingKey: "uploadRcloneRemote"
-                label: I18n.trFor("quickCapture", "rclone Destination")
-                placeholder: "OneDrive:Pictures/Screenshots"
-                defaultValue: Defaults.values.uploadRcloneRemote
-            }
-
-            InfoText {
+            SettingsNoteRow {
+                visible: root.uploadProvider === "rclone"
+                noteIconName: "info"
+                tint: Theme.primary
+                tintBackground: Theme.withAlpha(Theme.primary, 0.08)
                 text: I18n.trFor("quickCapture", "Remote and folder from `rclone config`. The public link comes from `rclone link` (view-only, anyone with the link).")
             }
 
-            Separator {}
-
-            StringSettingPlus {
-                settingKey: "uploadRcloneRcSocket"
-                label: I18n.trFor("quickCapture", "rclone RC Socket (optional)")
-                placeholder: "/run/user/1000/rclone-onedrive.sock"
-                defaultValue: Defaults.values.uploadRcloneRcSocket
+            SettingsTextFieldRow {
+                visible: root.uploadProvider === "rclone"
+                id: uploadRcloneRcSocketField
+                text: I18n.trFor("quickCapture", "rclone RC Socket (optional)")
+                placeholderText: "/run/user/1000/rclone-onedrive.sock"
+                value: root.uploadRcloneRcSocket
+                modified: root.uploadRcloneRcSocket !== Defaults.values.uploadRcloneRcSocket
+                onResetRequested: {
+                    root.uploadRcloneRcSocket = Defaults.values.uploadRcloneRcSocket;
+                    uploadRcloneRcSocketField.value = Defaults.values.uploadRcloneRcSocket;
+                    root.save("uploadRcloneRcSocket", Defaults.values.uploadRcloneRcSocket);
+                }
+                onValueEdited: val => {
+                    root.uploadRcloneRcSocket = val;
+                    root.save("uploadRcloneRcSocket", val);
+                }
             }
 
-            InfoText {
+            SettingsNoteRow {
+                visible: root.uploadProvider === "rclone"
+                noteIconName: "info"
+                tint: Theme.primary
+                tintBackground: Theme.withAlpha(Theme.primary, 0.08)
                 text: I18n.trFor("quickCapture", "Unix socket of a running rclone (e.g. your `rclone mount`) started with `--rc --rc-addr unix://<path> --rc-no-auth`. Reuses its warm connection: uploads take seconds instead of tens of seconds. Falls back to plain rclone if the socket is missing.")
             }
-        }
 
-        SettingsGroup {
-            visible: uploadProvider.value === "litterbox"
-
-            Separator {}
-
-            ButtonGroupSettingPlus {
-                settingKey: "uploadLitterboxTime"
-                label: I18n.trFor("quickCapture", "Expires After")
-                options: [
-                    {
-                        label: "1h",
-                        value: "1h"
-                    },
-                    {
-                        label: "12h",
-                        value: "12h"
-                    },
-                    {
-                        label: "24h",
-                        value: "24h"
-                    },
-                    {
-                        label: "72h",
-                        value: "72h"
-                    }
-                ]
-                defaultValue: Defaults.values.uploadLitterboxTime
-            }
-        }
-
-        SettingsGroup {
-            visible: uploadProvider.value === "custom"
-
-            Separator {}
-
-            StringSettingPlus {
-                settingKey: "uploadCustomCommand"
-                label: I18n.trFor("quickCapture", "Upload Command")
-                placeholder: "curl -fsS -H 'authorization: TOKEN' -F file=@\"$1\" https://zipline.example/api/upload | jq -r '.files[0].url'"
-                defaultValue: Defaults.values.uploadCustomCommand
+            SettingsButtonGroupRow {
+                visible: root.uploadProvider === "litterbox"
+                text: I18n.trFor("quickCapture", "Expires After")
+                model: ["1h", "12h", "24h", "72h"]
+                values: ["1h", "12h", "24h", "72h"]
+                value: root.uploadLitterboxTime
+                modified: root.uploadLitterboxTime !== Defaults.values.uploadLitterboxTime
+                resetByKeys: false
+                onResetRequested: {
+                    root.uploadLitterboxTime = Defaults.values.uploadLitterboxTime;
+                    root.save("uploadLitterboxTime", Defaults.values.uploadLitterboxTime);
+                }
+                onValueSelected: val => {
+                    root.uploadLitterboxTime = val;
+                    root.save("uploadLitterboxTime", val);
+                }
             }
 
-            InfoText {
+            SettingsTextFieldRow {
+                visible: root.uploadProvider === "custom"
+                id: uploadCustomCommandField
+                text: I18n.trFor("quickCapture", "Upload Command")
+                placeholderText: "curl -fsS -H 'authorization: TOKEN' -F file=@\"$1\" https://zipline.example/api/upload | jq -r '.files[0].url'"
+                value: root.uploadCustomCommand
+                modified: root.uploadCustomCommand !== Defaults.values.uploadCustomCommand
+                onResetRequested: {
+                    root.uploadCustomCommand = Defaults.values.uploadCustomCommand;
+                    uploadCustomCommandField.value = Defaults.values.uploadCustomCommand;
+                    root.save("uploadCustomCommand", Defaults.values.uploadCustomCommand);
+                }
+                onValueEdited: val => {
+                    root.uploadCustomCommand = val;
+                    root.save("uploadCustomCommand", val);
+                }
+            }
+
+            SettingsNoteRow {
+                visible: root.uploadProvider === "custom"
+                noteIconName: "info"
+                tint: Theme.primary
+                tintBackground: Theme.withAlpha(Theme.primary, 0.08)
                 text: I18n.trFor("quickCapture", "Runs with sh: $1 is the file, $2 its name. The last URL printed is used.")
             }
-        }
 
-        SettingsGroup {
-            visible: uploadProvider.value !== "rclone"
-
-            Separator {}
-
-            StringSettingPlus {
-                settingKey: "uploadProxy"
-                label: I18n.trFor("quickCapture", "Upload Proxy (optional)")
-                placeholder: "socks5h://127.0.0.1:1080"
-                defaultValue: Defaults.values.uploadProxy
+            SettingsTextFieldRow {
+                visible: root.uploadProvider !== "rclone"
+                id: uploadProxyField
+                text: I18n.trFor("quickCapture", "Upload Proxy (optional)")
+                placeholderText: "socks5h://127.0.0.1:1080"
+                value: root.uploadProxy
+                modified: root.uploadProxy !== Defaults.values.uploadProxy
+                onResetRequested: {
+                    root.uploadProxy = Defaults.values.uploadProxy;
+                    uploadProxyField.value = Defaults.values.uploadProxy;
+                    root.save("uploadProxy", Defaults.values.uploadProxy);
+                }
+                onValueEdited: val => {
+                    root.uploadProxy = val;
+                    root.save("uploadProxy", val);
+                }
             }
 
-            InfoText {
+            SettingsNoteRow {
+                visible: root.uploadProvider !== "rclone"
+                noteIconName: "info"
+                tint: Theme.primary
+                tintBackground: Theme.withAlpha(Theme.primary, 0.08)
                 text: I18n.trFor("quickCapture", "Some hosts reject uploads from certain networks with 403. Route uploads through a proxy (curl syntax).")
             }
-        }
 
-        Separator {}
+            SettingsToggleRow {
+                text: I18n.trFor("quickCapture", "Copy Link to Clipboard")
+                checked: root.uploadCopyUrl
+                modified: root.uploadCopyUrl !== Defaults.values.uploadCopyUrl
+                resetByKeys: false
+                onResetRequested: {
+                    root.uploadCopyUrl = Defaults.values.uploadCopyUrl;
+                    root.save("uploadCopyUrl", Defaults.values.uploadCopyUrl);
+                }
+                onToggled: isChecked => {
+                    root.uploadCopyUrl = isChecked;
+                    root.save("uploadCopyUrl", isChecked);
+                }
+            }
 
-        ToggleSettingPlus {
-            settingKey: "uploadCopyUrl"
-            label: I18n.trFor("quickCapture", "Copy Link to Clipboard")
-            defaultValue: Defaults.values.uploadCopyUrl
-        }
+            SettingsToggleRow {
+                text: I18n.trFor("quickCapture", "Also Save to Screenshot Folder")
+                description: I18n.trFor("quickCapture", "Keep a local copy of every uploaded screenshot.")
+                checked: root.uploadKeepLocal
+                modified: root.uploadKeepLocal !== Defaults.values.uploadKeepLocal
+                resetByKeys: false
+                onResetRequested: {
+                    root.uploadKeepLocal = Defaults.values.uploadKeepLocal;
+                    root.save("uploadKeepLocal", Defaults.values.uploadKeepLocal);
+                }
+                onToggled: isChecked => {
+                    root.uploadKeepLocal = isChecked;
+                    root.save("uploadKeepLocal", isChecked);
+                }
+            }
 
-        Separator {}
-
-        ToggleSettingPlus {
-            settingKey: "uploadKeepLocal"
-            label: I18n.trFor("quickCapture", "Also Save to Screenshot Folder")
-            description: I18n.trFor("quickCapture", "Keep a local copy of every uploaded screenshot.")
-            defaultValue: Defaults.values.uploadKeepLocal
-        }
-
-        Separator {}
-
-        ToggleSettingPlus {
-            settingKey: "uploadRecordings"
-            label: I18n.trFor("quickCapture", "Upload Recordings Automatically")
-            description: I18n.trFor("quickCapture", "Upload every finished screen recording and copy its link.")
-            defaultValue: Defaults.values.uploadRecordings
+            SettingsToggleRow {
+                text: I18n.trFor("quickCapture", "Upload Recordings Automatically")
+                description: I18n.trFor("quickCapture", "Upload every finished screen recording and copy its link.")
+                checked: root.uploadRecordings
+                modified: root.uploadRecordings !== Defaults.values.uploadRecordings
+                resetByKeys: false
+                onResetRequested: {
+                    root.uploadRecordings = Defaults.values.uploadRecordings;
+                    root.save("uploadRecordings", Defaults.values.uploadRecordings);
+                }
+                onToggled: isChecked => {
+                    root.uploadRecordings = isChecked;
+                    root.save("uploadRecordings", isChecked);
+                }
+            }
         }
     }
 
-    SettingsSection {
-        title: I18n.trFor("quickCapture", "Notifications")
-        icon: "notifications"
+    Column {
+        width: parent.width
+        spacing: 0
 
-        ButtonGroupSettingPlus {
-            settingKey: "postNotification"
-            label: I18n.trFor("quickCapture", "Post-Capture Notification")
-            description: I18n.trFor("quickCapture", "Choose notifications shown after copy or save.")
-            defaultValue: Defaults.values.postNotification
-            options: [
-                {
-                    label: I18n.trFor("quickCapture", "Notification"),
-                    value: "notification"
-                },
-                {
-                    label: I18n.trFor("quickCapture", "Toast"),
-                    value: "toast"
-                },
-                {
-                    label: I18n.trFor("quickCapture", "Both"),
-                    value: "both"
-                },
-                {
-                    label: I18n.trFor("quickCapture", "None"),
-                    value: "none"
+        SettingsSectionLabel {
+            width: parent.width
+            text: I18n.trFor("quickCapture", "Notifications")
+        }
+
+        SettingsGroup {
+            width: parent.width
+            slotColor: SettingsMetrics.controlColor
+
+            SettingsDropdownRow {
+                text: I18n.trFor("quickCapture", "Post-Capture Notification")
+                description: I18n.trFor("quickCapture", "Choose notifications shown after copy or save.")
+                options: [
+                    I18n.trFor("quickCapture", "Notification"),
+                    I18n.trFor("quickCapture", "Toast"),
+                    I18n.trFor("quickCapture", "Both"),
+                    I18n.trFor("quickCapture", "None")
+                ]
+                optionValues: ["notification", "toast", "both", "none"]
+                currentValue: root.postNotification
+                modified: root.postNotification !== Defaults.values.postNotification
+                resetByKeys: false
+                onResetRequested: {
+                    root.postNotification = Defaults.values.postNotification;
+                    root.save("postNotification", Defaults.values.postNotification);
                 }
-            ]
+                onValueChanged: val => {
+                    root.postNotification = val;
+                    root.save("postNotification", val);
+                }
+            }
+        }
+    }
+
+    FileBrowserSurfaceModal {
+        id: saveDirBrowser
+        browserTitle: I18n.trFor("quickCapture", "Screenshot Folder")
+        browserType: "folder_picker"
+        folderMode: true
+        saveMode: false
+        fileExtensions: []
+        revealPath: root.saveDirectory
+        onAccepted: paths => {
+            if (paths && paths.length > 0) {
+                const cleaned = root.cleanPath(paths[0]);
+                root.saveDirectory = cleaned;
+                saveDirectoryField.value = cleaned;
+                root.save("saveDirectory", cleaned);
+            }
         }
     }
 }
