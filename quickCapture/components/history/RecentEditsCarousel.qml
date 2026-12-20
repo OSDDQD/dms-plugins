@@ -3,6 +3,7 @@ import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
 import "../core" as Core
+import "../core/Helpers.js" as Helpers
 
 Item {
     id: root
@@ -541,19 +542,23 @@ Item {
         onActivated: root.goPrevious()
     }
     Shortcut {
-        sequence: "A"
-        enabled: root.visible && root.entries.length > 0
-        onActivated: root.goPrevious()
-    }
-    Shortcut {
         sequence: "Right"
         enabled: root.visible && root.entries.length > 0
         onActivated: root.goNext()
     }
-    Shortcut {
-        sequence: "D"
-        enabled: root.visible && root.entries.length > 0
-        onActivated: root.goNext()
+    // Fork: A/D by physical key. A Shortcut matches the layout's letter and stays
+    // silent in the Russian layout.
+    Keys.onPressed: event => {
+        if (!root.visible || root.entries.length === 0 || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
+            return;
+        const token = Helpers.keyToken(event, Qt);
+        if (token === "A") {
+            root.goPrevious();
+            event.accepted = true;
+        } else if (token === "D") {
+            root.goNext();
+            event.accepted = true;
+        }
     }
     Shortcut {
         sequence: "Escape"

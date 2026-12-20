@@ -7,7 +7,7 @@
  *
  * Sections:
  *   1. Color utilities     — hexToRgb, getLuminance, getContrastingColor, formatHexColor, colorEquals, toHex6
- *   2. UI / formatting     — formatCounter, shortcutToken, formatWatermarkText, findByKey, escapeRegex
+ *   2. UI / formatting     — formatCounter, shortcutToken, keyToken, formatWatermarkText, findByKey, escapeRegex
  *   3. Geometry            — constrainSquarePoint, distance, clamp, isInsideCropRect, smoothStrokePoints
  *   4. Color analysis      — extractDominantColors, getBoundaryColorOrGradient
  *   5. Stroke geometry     — getStrokeBBox, findStrokeAt, getStrokeHandleAt
@@ -189,6 +189,14 @@ function shortcutToken(key, Qt) {
     switch (key) {
     case Qt.Key_QuoteLeft:
         return "`";
+    case Qt.Key_BracketLeft:
+        return "[";
+    case Qt.Key_BracketRight:
+        return "]";
+    case Qt.Key_Equal:
+        return "=";
+    case Qt.Key_Minus:
+        return "-";
     case Qt.Key_0:
         return "0";
     case Qt.Key_1:
@@ -264,6 +272,34 @@ function shortcutToken(key, Qt) {
     default:
         return "";
     }
+}
+
+// Fork: physical-key tokens. Keys are matched by layout first; a key whose
+// layout gives no Latin token (Cyrillic and other non-Latin layouts) falls back
+// to its position on a US keyboard, so shortcuts work in any layout.
+// Indexed by XKB keycode (evdev code + 8), which Qt reports as nativeScanCode
+// on Wayland.
+const scanCodeTokens = (() => {
+    const map = {};
+    const rows = [[10, "1234567890-="], [24, "QWERTYUIOP[]"], [38, "ASDFGHJKL"], [49, "`"], [52, "ZXCVBNM"]];
+    for (const [first, keys] of rows) {
+        for (let i = 0; i < keys.length; i++)
+            map[first + i] = keys[i];
+    }
+    return map;
+})();
+
+/**
+ * Shortcut token of a key event, independent of the active keyboard layout.
+ * @param {object} event - The QML KeyEvent.
+ * @param {object} Qt - The Qt object.
+ * @returns {string} The token string, or "" for keys without one.
+ */
+function keyToken(event, Qt) {
+    const token = shortcutToken(event.key, Qt);
+    if (token)
+        return token;
+    return scanCodeTokens[event.nativeScanCode] || "";
 }
 
 // ─── 3. Geometry ──────────────────────────────────────────────────────────────

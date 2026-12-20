@@ -220,6 +220,7 @@ Item {
     property var moreToolsMenuRef: null
     property var moreToolsButtonRef: null
     property var contentRootRef: null
+    property var mainLayoutRef: null
     property int activeColorSlotIndex: 0
     property var scanResultPopoverRef: null
     property int editorSessionGeneration: 0
@@ -3854,11 +3855,11 @@ Item {
             window.resetUserZoom();
             return window.acceptKeyEvent(event);
         }
-        if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) {
+        if (event.key === Qt.Key_Plus || token === "=") {
             window.adjustUserZoom(0.15);
             return window.acceptKeyEvent(event);
         }
-        if (event.key === Qt.Key_Minus) {
+        if (token === "-") {
             window.adjustUserZoom(-0.15);
             return window.acceptKeyEvent(event);
         }
@@ -3868,8 +3869,8 @@ Item {
     function handleStrokeSizeShortcut(event, token, hasCtrl) {
         if (hasCtrl || window.isTyping)
             return false;
-        const isDecrease = event.key === Qt.Key_BracketLeft;
-        const isIncrease = event.key === Qt.Key_BracketRight;
+        const isDecrease = token === "[";
+        const isIncrease = token === "]";
         if (!isDecrease && !isIncrease)
             return false;
 
@@ -3891,7 +3892,7 @@ Item {
         if (window.handleSelectedStrokeMoveShortcut(event))
             return;
 
-        const token = Helpers.shortcutToken(event.key, Qt);
+        const token = Helpers.keyToken(event, Qt);
         const hasCtrl = event.modifiers & Qt.ControlModifier;
 
         if (window.handleEscapeShortcut(event))
@@ -3948,7 +3949,7 @@ Item {
             }
             return window.acceptKeyEvent(event);
         }
-        if (event.key !== Qt.Key_G || window.isTyping)
+        if (Helpers.keyToken(event, Qt) !== "G" || window.isTyping)
             return false;
         if (event.isAutoRepeat) {
             return window.acceptKeyEvent(event);
@@ -3958,7 +3959,7 @@ Item {
     }
 
     function handleMoreToolsShortcut(event) {
-        if (event.key !== Qt.Key_QuoteLeft || window.isTyping)
+        if (Helpers.keyToken(event, Qt) !== "`" || window.isTyping)
             return false;
         if (event.isAutoRepeat)
             return window.acceptKeyEvent(event);
@@ -3986,7 +3987,7 @@ Item {
                 return false;
             return window.acceptKeyEvent(event);
         }
-        if (event.key !== Qt.Key_G || window.isTyping)
+        if (Helpers.keyToken(event, Qt) !== "G" || window.isTyping)
             return false;
         if (event.isAutoRepeat) {
             return window.acceptKeyEvent(event);
@@ -4012,7 +4013,7 @@ Item {
                 return true;
             }
             if (event.modifiers & Qt.ControlModifier) {
-                const token = Helpers.shortcutToken(event.key, Qt);
+                const token = Helpers.keyToken(event, Qt);
                 if (window.handleColorShortcut(event, token))
                     return true;
                 if ((event.modifiers & Qt.ShiftModifier) && token === "S") {
@@ -4025,7 +4026,7 @@ Item {
         }
 
         if (event.modifiers & Qt.ControlModifier) {
-            const token = Helpers.shortcutToken(event.key, Qt);
+            const token = Helpers.keyToken(event, Qt);
             if (window.handleColorShortcut(event, token))
                 return true;
             if ((event.modifiers & Qt.ShiftModifier) && token === "S") {
@@ -4689,7 +4690,8 @@ Item {
     }
 
     function closeBackgroundPopovers() {
-        const popovers = [backgroundPaddingPopover, backgroundRadiusPopover, backgroundShadowPopover, backgroundAnglePopover, backgroundImageDimPopover, backgroundAspectRatioPopover, backgroundAlignmentPopover, backgroundImagePopover, backgroundPresetsPopover];
+        // Fork: the popovers live inside editorContent, so their ids are not in scope here.
+        const popovers = window.mainLayoutRef ? window.mainLayoutRef.backgroundPopovers() : [];
         for (let i = 0; i < popovers.length; i++) {
             window.closeBackgroundPopover(popovers[i]);
         }
@@ -4782,6 +4784,15 @@ Item {
 
             Item {
                 id: mainLayout
+                Component.onCompleted: window.mainLayoutRef = mainLayout
+                Component.onDestruction: {
+                    if (window.mainLayoutRef === mainLayout)
+                        window.mainLayoutRef = null;
+                }
+
+                function backgroundPopovers() {
+                    return [backgroundPaddingPopover, backgroundRadiusPopover, backgroundShadowPopover, backgroundAnglePopover, backgroundImageDimPopover, backgroundAspectRatioPopover, backgroundAlignmentPopover, backgroundImagePopover, backgroundPresetsPopover];
+                }
 
                 function backgroundPopoverFor(type) {
                     switch (type) {
@@ -5156,6 +5167,11 @@ Item {
                         Component.onCompleted: {
                             window.backgroundCanvas = backgroundCanvas;
                         }
+                        // Fork: drop the reference with the editor content, so late repaints don't hit a destroyed canvas
+                        Component.onDestruction: {
+                            if (window.backgroundCanvas === backgroundCanvas)
+                                window.backgroundCanvas = null;
+                        }
 
                         onImageLoaded: {
                             backgroundCanvas.requestPaint();
@@ -5183,6 +5199,11 @@ Item {
 
                         Component.onCompleted: {
                             window.bakedCanvas = bakedCanvas;
+                        }
+                        // Fork: drop the reference with the editor content, so late repaints don't hit a destroyed canvas
+                        Component.onDestruction: {
+                            if (window.bakedCanvas === bakedCanvas)
+                                window.bakedCanvas = null;
                         }
 
                         onImageLoaded: {
@@ -5212,6 +5233,11 @@ Item {
 
                         Component.onCompleted: {
                             window.activeCanvas = drawingCanvas;
+                        }
+                        // Fork: drop the reference with the editor content, so late repaints don't hit a destroyed canvas
+                        Component.onDestruction: {
+                            if (window.activeCanvas === drawingCanvas)
+                                window.activeCanvas = null;
                         }
 
                         onImageLoaded: {

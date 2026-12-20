@@ -70,7 +70,6 @@ Item {
             textEdit.cursorPosition = Math.min(editor.window.typingCursorIndex, textEdit.length);
             editor.synchronizing = false;
             textEdit.forceActiveFocus();
-            textEdit.ensureVisible(textEdit.cursorPosition);
         });
     }
 
