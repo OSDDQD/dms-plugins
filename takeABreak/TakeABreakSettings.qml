@@ -58,7 +58,6 @@ PluginSettings {
         preWarningAlignment = loadValue("preWarningAlignment", defaultPreWarningAlignment);
         preWarningOpacity = loadValue("preWarningOpacity", defaultPreWarningOpacity);
         overlayOpacity = loadValue("overlayOpacity", defaultOverlayOpacity);
-        usageSection.expanded = loadValue("usageGuideExpanded", true);
     }
 
     Process {
@@ -285,7 +284,7 @@ PluginSettings {
 
             SettingsSliderRow {
                 text: I18n.trFor("takeABreak", "Pre-break Warning Timing")
-                description: I18n.trFor("takeABreak", "How many seconds before the break to show the warning notification.")
+                description: I18n.trFor("takeABreak", "Seconds before break.")
                 minimum: 0
                 maximum: 15
                 step: 1
@@ -320,7 +319,7 @@ PluginSettings {
 
             SettingsToggleRow {
                 text: I18n.trFor("takeABreak", "Suppress in Fullscreen")
-                description: I18n.trFor("takeABreak", "Automatically snooze breaks if an application is running in fullscreen.")
+                description: I18n.trFor("takeABreak", "Auto-snooze when an app is fullscreen.")
                 checked: root.suppressFullscreen
                 modified: root.suppressFullscreen !== root.defaultSuppressFullscreen
                 resetByKeys: false
@@ -367,7 +366,7 @@ PluginSettings {
 
             SettingsToggleRow {
                 text: I18n.trFor("takeABreak", "Pause Music during Break")
-                description: I18n.trFor("takeABreak", "Pause music during breaks and resume afterward.")
+                description: I18n.trFor("takeABreak", "Resumes automatically afterward.")
                 checked: root.pauseMusic
                 modified: root.pauseMusic !== root.defaultPauseMusic
                 resetByKeys: false
@@ -383,7 +382,6 @@ PluginSettings {
 
             SettingsToggleRow {
                 text: I18n.trFor("takeABreak", "Enable Sound Alerts")
-                description: I18n.trFor("takeABreak", "Play a gentle sound when a break starts and ends.")
                 checked: root.soundEnabled
                 modified: root.soundEnabled !== root.defaultSoundEnabled
                 resetByKeys: false
@@ -433,7 +431,6 @@ PluginSettings {
 
             SettingsDropdownRow {
                 text: I18n.trFor("takeABreak", "Pre-warning Position")
-                description: I18n.trFor("takeABreak", "Where the pre-warning notification appears.")
                 options: [
                     I18n.trFor("takeABreak", "Top Left"),
                     I18n.trFor("takeABreak", "Top Center"),
@@ -460,7 +457,6 @@ PluginSettings {
 
             SettingsSliderRow {
                 text: I18n.trFor("takeABreak", "Pre-warning Opacity")
-                description: I18n.trFor("takeABreak", "How transparent the pre-warning notification should be.")
                 minimum: 20
                 maximum: 100
                 step: 5
@@ -480,7 +476,6 @@ PluginSettings {
 
             SettingsSliderRow {
                 text: I18n.trFor("takeABreak", "Overlay Background Opacity")
-                description: I18n.trFor("takeABreak", "How transparent the fullscreen break background should be.")
                 minimum: 50
                 maximum: 100
                 step: 5
@@ -710,57 +705,25 @@ PluginSettings {
         }
     }
 
-    Column {
-        id: usageSection
-        width: parent ? parent.width : 0
-        spacing: 0
-
-        property bool expanded: true
-
-        SettingsSectionLabel {
-            width: parent.width
-            text: I18n.trFor("takeABreak", "How to Use")
-            collapsible: true
-            expanded: usageSection.expanded
-            onToggleRequested: {
-                usageSection.expanded = !usageSection.expanded;
-                if (root.pluginService)
-                    root.saveValue("usageGuideExpanded", usageSection.expanded);
+    UsageGuideSection {
+        settingsRoot: root
+        title: I18n.trFor("takeABreak", "How to Use")
+        items: [
+            {
+                icon: "dashboard",
+                title: I18n.trFor("takeABreak", "Control Center"),
+                subtitle: I18n.trFor("takeABreak", "Open the Control Center widget to view break countdowns and statistics.")
+            },
+            {
+                icon: "pause",
+                title: I18n.trFor("takeABreak", "Pause & Reset"),
+                subtitle: I18n.trFor("takeABreak", "Pause, resume, or reset the current break session from the popout.")
+            },
+            {
+                icon: "snooze",
+                title: I18n.trFor("takeABreak", "Snooze or Skip"),
+                subtitle: I18n.trFor("takeABreak", "Snooze for five minutes or skip an active break from the detail view.")
             }
-        }
-
-        SettingsGroup {
-            width: parent.width
-            slotColor: SettingsMetrics.controlColor
-            visible: usageSection.expanded
-
-            Repeater {
-                model: [
-                    {
-                        icon: "dashboard",
-                        title: I18n.trFor("takeABreak", "Control Center"),
-                        subtitle: I18n.trFor("takeABreak", "Open the Control Center widget to view break countdowns and statistics.")
-                    },
-                    {
-                        icon: "pause",
-                        title: I18n.trFor("takeABreak", "Pause & Reset"),
-                        subtitle: I18n.trFor("takeABreak", "Pause, resume, or reset the current break session from the popout.")
-                    },
-                    {
-                        icon: "snooze",
-                        title: I18n.trFor("takeABreak", "Snooze or Skip"),
-                        subtitle: I18n.trFor("takeABreak", "Snooze for five minutes or skip an active break from the detail view.")
-                    }
-                ]
-
-                delegate: SettingsRow {
-                    required property var modelData
-                    iconName: modelData.icon
-                    iconBox: true
-                    title: modelData.title
-                    subtitle: modelData.subtitle
-                }
-            }
-        }
+        ]
     }
 }

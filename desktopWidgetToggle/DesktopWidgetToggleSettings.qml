@@ -55,7 +55,6 @@ PluginSettings {
             return;
         displayMode = loadValue("displayMode", defaultDisplayMode);
         conflictMode = loadValue("conflictMode", defaultConflictMode);
-        usageSection.expanded = loadValue("usageGuideExpanded", true);
         loadCurrentGroupAutoDismiss();
     }
 
@@ -408,7 +407,6 @@ PluginSettings {
                             DToggle {
                                 width: parent.width
                                 text: I18n.trFor("desktopWidgetToggle", "Show on Overlay")
-                                description: I18n.trFor("desktopWidgetToggle", "Show widgets in this group in the desktop overlay layer")
                                 checked: activeGroupDetails.currentGroup ? (activeGroupDetails.currentGroup.toggleOverlay !== false) : true
                                 onToggled: isChecked => {
                                     if (activeGroupDetails.currentGroup) {
@@ -421,7 +419,6 @@ PluginSettings {
                                 visible: CompositorService.isNiri
                                 width: parent.width
                                 text: I18n.trFor("desktopWidgetToggle", "Show on Overview")
-                                description: I18n.trFor("desktopWidgetToggle", "Show widgets in this group during workspace overview")
                                 checked: activeGroupDetails.currentGroup ? !!activeGroupDetails.currentGroup.toggleOverview : false
                                 onToggled: isChecked => {
                                     if (activeGroupDetails.currentGroup) {
@@ -434,7 +431,6 @@ PluginSettings {
                                 visible: CompositorService.isNiri
                                 width: parent.width
                                 text: I18n.trFor("desktopWidgetToggle", "Show on Overview Only")
-                                description: I18n.trFor("desktopWidgetToggle", "Show widgets in this group only during workspace overview")
                                 checked: activeGroupDetails.currentGroup ? !!activeGroupDetails.currentGroup.toggleOverviewOnly : false
                                 onToggled: isChecked => {
                                     if (activeGroupDetails.currentGroup) {
@@ -446,7 +442,6 @@ PluginSettings {
                             DToggle {
                                 width: parent.width
                                 text: I18n.trFor("desktopWidgetToggle", "Click Through")
-                                description: I18n.trFor("desktopWidgetToggle", "Allow clicks to pass through widgets in this group")
                                 checked: activeGroupDetails.currentGroup ? !!activeGroupDetails.currentGroup.toggleClickThrough : false
                                 onToggled: isChecked => {
                                     if (activeGroupDetails.currentGroup) {
@@ -458,7 +453,6 @@ PluginSettings {
                             DToggle {
                                 width: parent.width
                                 text: I18n.trFor("desktopWidgetToggle", "Hide when inactive")
-                                description: I18n.trFor("desktopWidgetToggle", "Hide the widgets in this group entirely when the group is inactive.")
                                 checked: activeGroupDetails.currentGroup ? !!activeGroupDetails.currentGroup.hideWhenInactive : false
                                 onToggled: isChecked => {
                                     if (activeGroupDetails.currentGroup) {
@@ -469,7 +463,7 @@ PluginSettings {
 
                             SettingsSliderRow {
                                 text: I18n.trFor("desktopWidgetToggle", "Auto-dismiss Overlay")
-                                description: I18n.trFor("desktopWidgetToggle", "Auto-hide active overlay after duration (0 = never).")
+                                description: I18n.trFor("desktopWidgetToggle", "0 = never.")
                                 minimum: 0
                                 maximum: 15
                                 step: 1
@@ -502,7 +496,6 @@ PluginSettings {
                         DToggle {
                             width: parent.width
                             text: I18n.trFor("desktopWidgetToggle", "Individual Widget Behavior")
-                            description: I18n.trFor("desktopWidgetToggle", "Configure behavior for each widget separately instead of using group-wide settings.")
                             checked: activeGroupDetails.currentGroup ? !!activeGroupDetails.currentGroup.overrideIndividual : false
                             onToggled: isChecked => {
                                 if (activeGroupDetails.currentGroup) {
@@ -706,7 +699,6 @@ PluginSettings {
 
             SettingsButtonGroupRow {
                 text: I18n.trFor("desktopWidgetToggle", "Bar Display Mode")
-                description: I18n.trFor("desktopWidgetToggle", "Choose how widget group toggles are displayed on the status bar.")
                 model: [
                     I18n.trFor("desktopWidgetToggle", "Show All Groups"),
                     I18n.trFor("desktopWidgetToggle", "Minimal Popout")
@@ -727,7 +719,6 @@ PluginSettings {
 
             SettingsDropdownRow {
                 text: I18n.trFor("desktopWidgetToggle", "Toggle Mode")
-                description: I18n.trFor("desktopWidgetToggle", "Choose how widget groups can be toggled simultaneously.")
                 options: [
                     I18n.trFor("desktopWidgetToggle", "Single Active Group"),
                     I18n.trFor("desktopWidgetToggle", "Block Overlap"),
@@ -767,52 +758,20 @@ PluginSettings {
         }
     }
 
-    Column {
-        id: usageSection
-        width: parent ? parent.width : 0
-        spacing: 0
-
-        property bool expanded: true
-
-        SettingsSectionLabel {
-            width: parent.width
-            text: I18n.trFor("desktopWidgetToggle", "How to Use")
-            collapsible: true
-            expanded: usageSection.expanded
-            onToggleRequested: {
-                usageSection.expanded = !usageSection.expanded;
-                if (root.pluginService)
-                    root.saveValue("usageGuideExpanded", usageSection.expanded);
+    UsageGuideSection {
+        settingsRoot: root
+        title: I18n.trFor("desktopWidgetToggle", "How to Use")
+        items: [
+            {
+                icon: "layers",
+                title: I18n.trFor("desktopWidgetToggle", "Show Overlay"),
+                subtitle: I18n.trFor("desktopWidgetToggle", "Click a group button on the bar to show its widgets above all windows.")
+            },
+            {
+                icon: "wallpaper",
+                title: I18n.trFor("desktopWidgetToggle", "Restore Layer"),
+                subtitle: I18n.trFor("desktopWidgetToggle", "Click the group button again to return widgets to the desktop background.")
             }
-        }
-
-        SettingsGroup {
-            width: parent.width
-            slotColor: SettingsMetrics.controlColor
-            visible: usageSection.expanded
-
-            Repeater {
-                model: [
-                    {
-                        icon: "layers",
-                        title: I18n.trFor("desktopWidgetToggle", "Show Overlay"),
-                        subtitle: I18n.trFor("desktopWidgetToggle", "Click a group button on the bar to show its widgets above all windows.")
-                    },
-                    {
-                        icon: "wallpaper",
-                        title: I18n.trFor("desktopWidgetToggle", "Restore Layer"),
-                        subtitle: I18n.trFor("desktopWidgetToggle", "Click the group button again to return widgets to the desktop background.")
-                    }
-                ]
-
-                delegate: SettingsRow {
-                    required property var modelData
-                    iconName: modelData.icon
-                    iconBox: true
-                    title: modelData.title
-                    subtitle: modelData.subtitle
-                }
-            }
-        }
+        ]
     }
 }

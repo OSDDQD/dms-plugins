@@ -66,6 +66,7 @@ const values = {
     showCanvasBorder: true,
     editQuality: "300000",
     modalScaleToContent: false,
+    spacebarAction: "pan",
     defaultToolMode: "preset",
     defaultPresetIndex: "0",
     defaultTool: "pen",

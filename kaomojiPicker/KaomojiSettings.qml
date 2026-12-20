@@ -3,6 +3,7 @@ import qs.Common
 import qs.DCommon.Widgets
 import qs.Modules.Plugins
 import qs.Modules.Settings.Widgets
+import "./shared"
 
 PluginSettings {
     id: root
@@ -28,7 +29,6 @@ PluginSettings {
         pasteOnSelect = loadValue("pasteOnSelect", defaultPasteOnSelect);
         enableHistory = loadValue("enableHistory", defaultEnableHistory);
         historyLimit = loadValue("historyLimit", defaultHistoryLimit);
-        usageSection.expanded = loadValue("usageGuideExpanded", true);
     }
 
     Component.onCompleted: loadSettings()
@@ -50,7 +50,6 @@ PluginSettings {
             SettingsTextFieldRow {
                 id: triggerField
                 text: I18n.trFor("kaomojiPicker", "Launcher Trigger")
-                description: I18n.trFor("kaomojiPicker", "The keyword to trigger this launcher in the search bar.")
                 placeholderText: "kj"
                 value: root.trigger
                 modified: root.trigger !== root.defaultTrigger
@@ -67,7 +66,6 @@ PluginSettings {
 
             SettingsSliderRow {
                 text: I18n.trFor("kaomojiPicker", "Result Limit")
-                description: I18n.trFor("kaomojiPicker", "Maximum number of kaomoji to show in search results.")
                 minimum: 10
                 maximum: 200
                 step: 10
@@ -108,7 +106,7 @@ PluginSettings {
 
             SettingsToggleRow {
                 text: I18n.trFor("kaomojiPicker", "Enable History")
-                description: I18n.trFor("kaomojiPicker", "Show recently used kaomoji when the search is empty.")
+                description: I18n.trFor("kaomojiPicker", "Show recent items when search is empty.")
                 checked: root.enableHistory
                 modified: root.enableHistory !== root.defaultEnableHistory
                 resetByKeys: false
@@ -124,7 +122,6 @@ PluginSettings {
 
             SettingsSliderRow {
                 text: I18n.trFor("kaomojiPicker", "History Size")
-                description: I18n.trFor("kaomojiPicker", "Number of recently used items to keep.")
                 minimum: 5
                 maximum: 50
                 step: 5
@@ -144,62 +141,30 @@ PluginSettings {
         }
     }
 
-    Column {
-        id: usageSection
-        width: parent ? parent.width : 0
-        spacing: 0
-
-        property bool expanded: true
-
-        SettingsSectionLabel {
-            width: parent.width
-            text: I18n.trFor("kaomojiPicker", "How to Use")
-            collapsible: true
-            expanded: usageSection.expanded
-            onToggleRequested: {
-                usageSection.expanded = !usageSection.expanded;
-                if (root.pluginService)
-                    root.saveValue("usageGuideExpanded", usageSection.expanded);
+    UsageGuideSection {
+        settingsRoot: root
+        title: I18n.trFor("kaomojiPicker", "How to Use")
+        items: [
+            {
+                icon: "keyboard",
+                title: I18n.trFor("kaomojiPicker", "Trigger Key"),
+                subtitle: I18n.trFor("kaomojiPicker", "Type the trigger key (default: kj) in the DMS search bar.")
+            },
+            {
+                icon: "search",
+                title: I18n.trFor("kaomojiPicker", "Search"),
+                subtitle: I18n.trFor("kaomojiPicker", "Filter kaomoji by category or keyword, such as kj cat.")
+            },
+            {
+                icon: "content_copy",
+                title: I18n.trFor("kaomojiPicker", "Left-click"),
+                subtitle: I18n.trFor("kaomojiPicker", "Copy or paste a selected kaomoji instantly.")
+            },
+            {
+                icon: "push_pin",
+                title: I18n.trFor("kaomojiPicker", "Right-click"),
+                subtitle: I18n.trFor("kaomojiPicker", "Pin, unpin, or remove an entry from history.")
             }
-        }
-
-        SettingsGroup {
-            width: parent.width
-            slotColor: SettingsMetrics.controlColor
-            visible: usageSection.expanded
-
-            Repeater {
-                model: [
-                    {
-                        icon: "keyboard",
-                        title: I18n.trFor("kaomojiPicker", "Trigger Key"),
-                        subtitle: I18n.trFor("kaomojiPicker", "Type the trigger key (default: kj) in the DMS search bar.")
-                    },
-                    {
-                        icon: "search",
-                        title: I18n.trFor("kaomojiPicker", "Search"),
-                        subtitle: I18n.trFor("kaomojiPicker", "Filter kaomoji by category or keyword, such as kj cat.")
-                    },
-                    {
-                        icon: "content_copy",
-                        title: I18n.trFor("kaomojiPicker", "Left-click"),
-                        subtitle: I18n.trFor("kaomojiPicker", "Copy or paste a selected kaomoji instantly.")
-                    },
-                    {
-                        icon: "push_pin",
-                        title: I18n.trFor("kaomojiPicker", "Right-click"),
-                        subtitle: I18n.trFor("kaomojiPicker", "Pin, unpin, or remove an entry from history.")
-                    }
-                ]
-
-                delegate: SettingsRow {
-                    required property var modelData
-                    iconName: modelData.icon
-                    iconBox: true
-                    title: modelData.title
-                    subtitle: modelData.subtitle
-                }
-            }
-        }
+        ]
     }
 }

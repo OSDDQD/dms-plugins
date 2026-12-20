@@ -23,6 +23,9 @@
   "Action on %1": {
     "Action on %1": ""
   },
+  "Active": {
+    "Active": ""
+  },
   "Adaptive": {
     "Adaptive": "Адаптивный"
   },
@@ -56,6 +59,9 @@
   "Any The Null Pointer compatible host, e.g. https://0x0.st or https://x0.at. Files expire after days to months depending on size.": {
     "Any The Null Pointer compatible host, e.g. https://0x0.st or https://x0.at. Files expire after days to months depending on size.": "Любой сервер, совместимый с The Null Pointer, например https://0x0.st или https://x0.at. Файлы хранятся от нескольких дней до месяцев в зависимости от размера."
   },
+  "Applies to panel-triggered captures.": {
+    "Applies to panel-triggered captures.": ""
+  },
   "Arrow": {
     "Arrow": "вектор стрелки"
   },
@@ -67,6 +73,9 @@
   },
   "Audio & Overlay": {
     "Audio & Overlay": ""
+  },
+  "Audio Bitrate": {
+    "Audio Bitrate": "Битрейт звука"
   },
   "Audio Codec": {
     "Audio Codec": "Аудио кодек"
@@ -82,6 +91,12 @@
   },
   "Auto Balance": {
     "Auto Balance": ""
+  },
+  "Auto prefers DankBar.": {
+    "Auto prefers DankBar.": ""
+  },
+  "Auto prefers GPU and falls back to %1 (no pause support).": {
+    "Auto prefers GPU and falls back to %1 (no pause support).": ""
   },
   "Auto-apply background defaults": {
     "Auto-apply background defaults": ""
@@ -103,6 +118,9 @@
   },
   "Automatically stack windows to avoid overlap": {
     "Automatically stack windows to avoid overlap": ""
+  },
+  "Back": {
+    "Back": ""
   },
   "Back to Annotation": {
     "Back to Annotation": ""
@@ -130,6 +148,9 @@
   },
   "Bar Interactions": {
     "Bar Interactions": ""
+  },
+  "Bitrate Mode": {
+    "Bitrate Mode": "Режим битрейта"
   },
   "Blink Recording Dot": {
     "Blink Recording Dot": ""
@@ -160,6 +181,9 @@
   },
   "Bottom Right": {
     "Bottom Right": "Внизу справа"
+  },
+  "Browse": {
+    "Browse": ""
   },
   "Callout": {
     "Callout": ""
@@ -227,6 +251,9 @@
   "Close Control Center before capturing when triggered from the Control Center panel. Shortcuts and IPC captures are unaffected.": {
     "Close Control Center before capturing when triggered from the Control Center panel. Shortcuts and IPC captures are unaffected.": ""
   },
+  "Close Control Center before panel-triggered captures.": {
+    "Close Control Center before panel-triggered captures.": ""
+  },
   "Color": {
     "Color": "Цвет"
   },
@@ -239,11 +266,32 @@
   "Color Picker": {
     "Color Picker": "Выбор Цвета"
   },
+  "Color Range": {
+    "Color Range": "Цветовой диапазон"
+  },
+  "Compact Bottom Toolbar": {
+    "Compact Bottom Toolbar": ""
+  },
   "Configure up to %1 quick-access tool presets. Right-click during capture to open the radial menu.": {
     "Configure up to %1 quick-access tool presets. Right-click during capture to open the radial menu.": ""
   },
   "Conic Gradient": {
     "Conic Gradient": ""
+  },
+  "Constant": {
+    "Constant": "Постоянная"
+  },
+  "Constant Bitrate": {
+    "Constant Bitrate": "Постоянный битрейт"
+  },
+  "Constant Quality": {
+    "Constant Quality": "Постоянное качество"
+  },
+  "Constant frame rate is easier for video editors; variable skips frames when nothing changes.": {
+    "Constant frame rate is easier for video editors; variable skips frames when nothing changes.": "Постоянную частоту лучше понимают видеоредакторы; переменная пропускает кадры, когда на экране ничего не меняется."
+  },
+  "Constant quality keeps detail in motion; bitrate modes keep the file size predictable.": {
+    "Constant quality keeps detail in motion; bitrate modes keep the file size predictable.": "Постоянное качество сохраняет детали в движении; режимы битрейта дают предсказуемый размер файла."
   },
   "Container Format": {
     "Container Format": ""
@@ -302,6 +350,9 @@
   "Custom command": {
     "Custom command": "Своя команда"
   },
+  "Custom — the settings below match no preset.": {
+    "Custom — the settings below match no preset.": "Свои — настройки ниже не совпадают ни с одним пресетом."
+  },
   "DankBar": {
     "DankBar": ""
   },
@@ -332,6 +383,9 @@
   "Dim Intensity": {
     "Dim Intensity": ""
   },
+  "Dim Pill When Unhovered": {
+    "Dim Pill When Unhovered": ""
+  },
   "Discard & Close": {
     "Discard & Close": ""
   },
@@ -347,11 +401,17 @@
   "Dotted Line": {
     "Dotted Line": ""
   },
+  "Downscales on the GPU, keeping the aspect ratio.": {
+    "Downscales on the GPU, keeping the aspect ratio.": "Уменьшает картинку на видеокарте, сохраняя пропорции."
+  },
   "Drag Image": {
     "Drag Image": ""
   },
   "Draw an outer ring using the stamp number color": {
     "Draw an outer ring using the stamp number color": ""
+  },
+  "Drop an image onto the bar icon to annotate it.": {
+    "Drop an image onto the bar icon to annotate it.": ""
   },
   "Drop image onto bar icon to annotate it": {
     "Drop image onto bar icon to annotate it": ""
@@ -383,11 +443,20 @@
   "Enable background automatically when opening the editor": {
     "Enable background automatically when opening the editor": ""
   },
+  "Encoder Tune": {
+    "Encoder Tune": "Настройка кодировщика"
+  },
   "Eraser": {
     "Eraser": "Ластик"
   },
   "Expires After": {
     "Expires After": "Удалить через"
+  },
+  "FLV holds only H.264: H.264 will be used.": {
+    "FLV holds only H.264: H.264 will be used.": "FLV вмещает только H.264: будет использован H.264."
+  },
+  "Fade the floating pill when not hovered.": {
+    "Fade the floating pill when not hovered.": ""
   },
   "Failed to convert recording to GIF.": {
     "Failed to convert recording to GIF.": ""
@@ -409,6 +478,9 @@
   },
   "Failed to save screenshot": {
     "Failed to save screenshot": ""
+  },
+  "Fallback if no DankBar": {
+    "Fallback if no DankBar": ""
   },
   "File": {
     "File": "Файл"
@@ -452,6 +524,9 @@
   "Font family used for number stamp labels": {
     "Font family used for number stamp labels": ""
   },
+  "For variable frame rate this is the maximum.": {
+    "For variable frame rate this is the maximum.": "Для переменной частоты кадров это верхний предел."
+  },
   "Format tokens: %Y (Year), %y (2-digit year), %m (Month), %d (Day), %H (Hour), %M (Minute), %S (Second), {zzz} (Ms)": {
     "Format tokens: %Y (Year), %y (2-digit year), %m (Month), %d (Day), %H (Hour), %M (Minute), %S (Second), {zzz} (Ms)": ""
   },
@@ -461,6 +536,9 @@
   "Format: %1 (%2 FPS)": {
     "Format: %1 (%2 FPS)": ""
   },
+  "Frame Rate Mode": {
+    "Frame Rate Mode": "Режим частоты кадров"
+  },
   "Framerate": {
     "Framerate": ""
   },
@@ -469,6 +547,12 @@
   },
   "From Clipboard": {
     "From Clipboard": ""
+  },
+  "Full": {
+    "Full": "Полный"
+  },
+  "Full range may look wrong in some players and websites.": {
+    "Full range may look wrong in some players and websites.": "Полный диапазон в некоторых плеерах и на сайтах выглядит неверно."
   },
   "Fullscreen": {
     "Fullscreen": "Полноэкранный"
@@ -481,6 +565,9 @@
   },
   "GPU encoder failed. Retrying with %1...": {
     "GPU encoder failed. Retrying with %1...": ""
+  },
+  "General": {
+    "General": ""
   },
   "General Shortcuts": {
     "General Shortcuts": ""
@@ -499,6 +586,9 @@
   },
   "Help": {
     "Help": "Помощь"
+  },
+  "Hidden": {
+    "Hidden": ""
   },
   "Hide Annotations": {
     "Hide Annotations": ""
@@ -527,8 +617,14 @@
   "Hover Trigger Delay": {
     "Hover Trigger Delay": ""
   },
+  "How to Use": {
+    "How to Use": ""
+  },
   "IPC Commands": {
     "IPC Commands": ""
+  },
+  "Icon only": {
+    "Icon only": ""
   },
   "Image": {
     "Image": "Изображение"
@@ -608,8 +704,20 @@
   "Left Click": {
     "Left Click": ""
   },
+  "Left Click Action": {
+    "Left Click Action": ""
+  },
+  "Left-click": {
+    "Left-click": ""
+  },
+  "Less": {
+    "Less": "Меньше"
+  },
   "Light": {
     "Light": "Светлый"
+  },
+  "Limited": {
+    "Limited": "Ограниченный"
   },
   "Line": {
     "Line": "Линия"
@@ -626,8 +734,14 @@
   "Low": {
     "Low": "Низкое"
   },
+  "MOV does not hold AV1 or VP8/VP9: HEVC will be used.": {
+    "MOV does not hold AV1 or VP8/VP9: HEVC will be used.": "MOV не вмещает AV1 и VP8/VP9: будет использован HEVC."
+  },
   "Magnifier Loupe": {
     "Magnifier Loupe": ""
+  },
+  "Max": {
+    "Max": "Максимум"
   },
   "Max Height (%1 = no limit)": {
     "Max Height (%1 = no limit)": ""
@@ -641,6 +755,9 @@
   "Merging audio tracks...": {
     "Merging audio tracks...": ""
   },
+  "Mic": {
+    "Mic": ""
+  },
   "Microphone": {
     "Microphone": "Микрофон"
   },
@@ -653,11 +770,17 @@
   "Middle Click Action": {
     "Middle Click Action": ""
   },
+  "Middle-click": {
+    "Middle-click": ""
+  },
   "Minimize Delay": {
     "Minimize Delay": ""
   },
   "Modal": {
     "Modal": ""
+  },
+  "More": {
+    "More": "Ещё"
   },
   "More Options": {
     "More Options": ""
@@ -734,6 +857,9 @@
   "On": {
     "On": ""
   },
+  "Only codecs your GPU can encode are listed. 10-bit reduces banding; HDR needs HDR enabled on the monitor.": {
+    "Only codecs your GPU can encode are listed. 10-bit reduces banding; HDR needs HDR enabled on the monitor.": "В списке только кодеки, которые умеет кодировать видеокарта. 10 бит убирает полосы на градиентах; для HDR он должен быть включён на мониторе."
+  },
   "Opacity": {
     "Opacity": "Непрозрачность"
   },
@@ -755,6 +881,12 @@
   "Open folder": {
     "Open folder": "Открыть папку"
   },
+  "Open the Quick Capture menu popout.": {
+    "Open the Quick Capture menu popout.": ""
+  },
+  "Original": {
+    "Original": "Исходное"
+  },
   "Outline Variant": {
     "Outline Variant": ""
   },
@@ -766,6 +898,9 @@
   },
   "Overlay Opacity": {
     "Overlay Opacity": ""
+  },
+  "Overwrites the preset with size, framerate, codec and quality set below. The same presets are on the Print toolbar.": {
+    "Overwrites the preset with size, framerate, codec and quality set below. The same presets are on the Print toolbar.": "Перезаписывает пресет размером, частотой кадров, кодеком и качеством, заданными ниже. Те же пресеты есть на панели по Print."
   },
   "Padding": {
     "Padding": "Отступ"
@@ -794,6 +929,9 @@
   "Pen Auto-Close": {
     "Pen Auto-Close": ""
   },
+  "Performance": {
+    "Performance": "Скорость"
+  },
   "Pick Color": {
     "Pick Color": ""
   },
@@ -805,6 +943,9 @@
   },
   "Pixelate Intensity": {
     "Pixelate Intensity": ""
+  },
+  "Popout Menu": {
+    "Popout Menu": ""
   },
   "Popup": {
     "Popup": ""
@@ -848,6 +989,9 @@
   "Quality": {
     "Quality": "Качество"
   },
+  "Quality spends more GPU time per frame (NVIDIA only).": {
+    "Quality spends more GPU time per frame (NVIDIA only).": "«Качество» тратит больше времени видеокарты на кадр (только NVIDIA)."
+  },
   "Quick Capture": {
     "Quick Capture": ""
   },
@@ -875,6 +1019,9 @@
   "Recent History": {
     "Recent History": ""
   },
+  "Record": {
+    "Record": "Запись"
+  },
   "Record Fullscreen": {
     "Record Fullscreen": ""
   },
@@ -890,6 +1037,9 @@
   "Record System Audio": {
     "Record System Audio": ""
   },
+  "Record Window": {
+    "Record Window": "Запись окна"
+  },
   "Recording": {
     "Recording": ""
   },
@@ -898,6 +1048,9 @@
   },
   "Recording Folder": {
     "Recording Folder": ""
+  },
+  "Recording Interface": {
+    "Recording Interface": ""
   },
   "Recording Paused": {
     "Recording Paused": ""
@@ -941,6 +1094,9 @@
   "Reset Last Region": {
     "Reset Last Region": ""
   },
+  "Resolution Limit": {
+    "Resolution Limit": "Ограничение разрешения"
+  },
   "Resume": {
     "Resume": "Продолжить"
   },
@@ -955,6 +1111,9 @@
   },
   "Right Click Action": {
     "Right Click Action": ""
+  },
+  "Right-click": {
+    "Right-click": ""
   },
   "Rotate Left": {
     "Rotate Left": ""
@@ -979,6 +1138,9 @@
   },
   "Save As": {
     "Save As": ""
+  },
+  "Save Current Settings to Preset": {
+    "Save Current Settings to Preset": "Сохранить текущие настройки в пресет"
   },
   "Save Screenshot As": {
     "Save Screenshot As": ""
@@ -1033,6 +1195,9 @@
   },
   "Screenshot saved to %1": {
     "Screenshot saved to %1": ""
+  },
+  "Scroll": {
+    "Scroll": ""
   },
   "Scroll Interval": {
     "Scroll Interval": ""
@@ -1118,6 +1283,12 @@
   "Show only the image on a transparent background": {
     "Show only the image on a transparent background": ""
   },
+  "Shrink editor to match the captured region.": {
+    "Shrink editor to match the captured region.": ""
+  },
+  "Size": {
+    "Size": ""
+  },
   "Skip confirmation": {
     "Skip confirmation": "Пропустить подтверждение"
   },
@@ -1139,6 +1310,9 @@
   "Some hosts reject uploads from certain networks with 403. Route uploads through a proxy (curl syntax).": {
     "Some hosts reject uploads from certain networks with 403. Route uploads through a proxy (curl syntax).": "Некоторые хостинги отвечают 403 на загрузки из отдельных сетей. Загружать через прокси (синтаксис curl)."
   },
+  "Spacebar Action": {
+    "Spacebar Action": ""
+  },
   "Spawn Position": {
     "Spawn Position": ""
   },
@@ -1159,6 +1333,9 @@
   },
   "Stamp Size": {
     "Stamp Size": ""
+  },
+  "Standard": {
+    "Standard": "Обычный"
   },
   "Starting Preset": {
     "Starting Preset": ""
@@ -1214,6 +1391,12 @@
   "Toggle Annotations": {
     "Toggle Annotations": ""
   },
+  "Toggle Menu (IPC)": {
+    "Toggle Menu (IPC)": ""
+  },
+  "Toggle Pan": {
+    "Toggle Pan": ""
+  },
   "Toggle Start / Stop": {
     "Toggle Start / Stop": ""
   },
@@ -1262,8 +1445,17 @@
   "Trigger on Hover": {
     "Trigger on Hover": ""
   },
+  "Trigger the configured middle-click capture action.": {
+    "Trigger the configured middle-click capture action.": ""
+  },
+  "Trigger the configured right-click capture action.": {
+    "Trigger the configured right-click capture action.": ""
+  },
   "Type note...": {
     "Type note...": ""
+  },
+  "Ultra": {
+    "Ultra": "Максимальное"
   },
   "Underline": {
     "Underline": ""
@@ -1319,6 +1511,12 @@
   "Use Modal Editor": {
     "Use Modal Editor": ""
   },
+  "Variable": {
+    "Variable": "Переменная"
+  },
+  "Variable Bitrate": {
+    "Variable Bitrate": "Переменный битрейт"
+  },
   "Variant": {
     "Variant": ""
   },
@@ -1327,6 +1525,9 @@
   },
   "Video": {
     "Video": ""
+  },
+  "Video Bitrate": {
+    "Video Bitrate": "Битрейт видео"
   },
   "Video Codec": {
     "Video Codec": ""
@@ -1337,6 +1538,9 @@
   "Watermark Type": {
     "Watermark Type": ""
   },
+  "WebM holds only AV1, VP8 or VP9: AV1 will be used.": {
+    "WebM holds only AV1, VP8 or VP9: AV1 will be used.": "WebM вмещает только AV1, VP8 или VP9: будет использован AV1."
+  },
   "WebP Quality": {
     "WebP Quality": ""
   },
@@ -1345,6 +1549,9 @@
   },
   "Where Ctrl+U and the upload button send the image. The link is copied to the clipboard.": {
     "Where Ctrl+U and the upload button send the image. The link is copied to the clipboard.": "Куда отправляют изображение Ctrl+U и кнопка загрузки. Ссылка копируется в буфер обмена."
+  },
+  "Where recording status and controls appear. Auto prefers DankBar.": {
+    "Where recording status and controls appear. Auto prefers DankBar.": ""
   },
   "Window": {
     "Window": ""
@@ -1369,113 +1576,5 @@
   },
   "timed out": {
     "timed out": "превышено время ожидания"
-  },
-  "For variable frame rate this is the maximum.": {
-    "For variable frame rate this is the maximum.": "Для переменной частоты кадров это верхний предел."
-  },
-  "Frame Rate Mode": {
-    "Frame Rate Mode": "Режим частоты кадров"
-  },
-  "Constant frame rate is easier for video editors; variable skips frames when nothing changes.": {
-    "Constant frame rate is easier for video editors; variable skips frames when nothing changes.": "Постоянную частоту лучше понимают видеоредакторы; переменная пропускает кадры, когда на экране ничего не меняется."
-  },
-  "Variable": {
-    "Variable": "Переменная"
-  },
-  "Constant": {
-    "Constant": "Постоянная"
-  },
-  "Resolution Limit": {
-    "Resolution Limit": "Ограничение разрешения"
-  },
-  "Downscales on the GPU, keeping the aspect ratio.": {
-    "Downscales on the GPU, keeping the aspect ratio.": "Уменьшает картинку на видеокарте, сохраняя пропорции."
-  },
-  "Original": {
-    "Original": "Исходное"
-  },
-  "Bitrate Mode": {
-    "Bitrate Mode": "Режим битрейта"
-  },
-  "Constant quality keeps detail in motion; bitrate modes keep the file size predictable.": {
-    "Constant quality keeps detail in motion; bitrate modes keep the file size predictable.": "Постоянное качество сохраняет детали в движении; режимы битрейта дают предсказуемый размер файла."
-  },
-  "Constant Quality": {
-    "Constant Quality": "Постоянное качество"
-  },
-  "Variable Bitrate": {
-    "Variable Bitrate": "Переменный битрейт"
-  },
-  "Constant Bitrate": {
-    "Constant Bitrate": "Постоянный битрейт"
-  },
-  "Ultra": {
-    "Ultra": "Максимальное"
-  },
-  "Video Bitrate": {
-    "Video Bitrate": "Битрейт видео"
-  },
-  "Only codecs your GPU can encode are listed. 10-bit reduces banding; HDR needs HDR enabled on the monitor.": {
-    "Only codecs your GPU can encode are listed. 10-bit reduces banding; HDR needs HDR enabled on the monitor.": "В списке только кодеки, которые умеет кодировать видеокарта. 10 бит убирает полосы на градиентах; для HDR он должен быть включён на мониторе."
-  },
-  "WebM holds only AV1, VP8 or VP9: AV1 will be used.": {
-    "WebM holds only AV1, VP8 or VP9: AV1 will be used.": "WebM вмещает только AV1, VP8 или VP9: будет использован AV1."
-  },
-  "FLV holds only H.264: H.264 will be used.": {
-    "FLV holds only H.264: H.264 will be used.": "FLV вмещает только H.264: будет использован H.264."
-  },
-  "Encoder Tune": {
-    "Encoder Tune": "Настройка кодировщика"
-  },
-  "Quality spends more GPU time per frame (NVIDIA only).": {
-    "Quality spends more GPU time per frame (NVIDIA only).": "«Качество» тратит больше времени видеокарты на кадр (только NVIDIA)."
-  },
-  "Performance": {
-    "Performance": "Скорость"
-  },
-  "Color Range": {
-    "Color Range": "Цветовой диапазон"
-  },
-  "Full range may look wrong in some players and websites.": {
-    "Full range may look wrong in some players and websites.": "Полный диапазон в некоторых плеерах и на сайтах выглядит неверно."
-  },
-  "Limited": {
-    "Limited": "Ограниченный"
-  },
-  "Full": {
-    "Full": "Полный"
-  },
-  "Audio Bitrate": {
-    "Audio Bitrate": "Битрейт звука"
-  },
-  "MOV does not hold AV1 or VP8/VP9: HEVC will be used.": {
-    "MOV does not hold AV1 or VP8/VP9: HEVC will be used.": "MOV не вмещает AV1 и VP8/VP9: будет использован HEVC."
-  },
-  "Record Window": {
-    "Record Window": "Запись окна"
-  },
-  "Standard": {
-    "Standard": "Обычный"
-  },
-  "Max": {
-    "Max": "Максимум"
-  },
-  "Custom — the settings below match no preset.": {
-    "Custom — the settings below match no preset.": "Свои — настройки ниже не совпадают ни с одним пресетом."
-  },
-  "Save Current Settings to Preset": {
-    "Save Current Settings to Preset": "Сохранить текущие настройки в пресет"
-  },
-  "Overwrites the preset with size, framerate, codec and quality set below. The same presets are on the Print toolbar.": {
-    "Overwrites the preset with size, framerate, codec and quality set below. The same presets are on the Print toolbar.": "Перезаписывает пресет размером, частотой кадров, кодеком и качеством, заданными ниже. Те же пресеты есть на панели по Print."
-  },
-  "More": {
-    "More": "Ещё"
-  },
-  "Less": {
-    "Less": "Меньше"
-  },
-  "Record": {
-    "Record": "Запись"
   }
 }

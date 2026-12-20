@@ -5,6 +5,7 @@ import qs.DCommon.Widgets
 import qs.Modals.FileBrowser
 import qs.Modules.Plugins
 import qs.Modules.Settings.Widgets
+import "./shared"
 
 PluginSettings {
     id: root
@@ -60,7 +61,6 @@ PluginSettings {
         embedSubs = loadValue("embedSubs", defaultEmbedSubs);
         limitRate = loadValue("limitRate", defaultLimitRate);
         maxRate = loadValue("maxRate", defaultMaxRate);
-        usageSection.expanded = loadValue("usageGuideExpanded", true);
     }
 
     Component.onCompleted: loadSettings()
@@ -262,7 +262,6 @@ PluginSettings {
 
             SettingsToggleRow {
                 text: I18n.trFor("mediaDownloader", "Enable SponsorBlock")
-                description: I18n.trFor("mediaDownloader", "Automatically skip sponsor blocks in YouTube videos.")
                 checked: root.sponsorBlock
                 modified: root.sponsorBlock !== root.defaultSponsorBlock
                 resetByKeys: false
@@ -293,7 +292,6 @@ PluginSettings {
 
             SettingsToggleRow {
                 text: I18n.trFor("mediaDownloader", "Crop Thumbnail (1:1)")
-                description: I18n.trFor("mediaDownloader", "Crop the thumbnail to a perfect square before embedding.")
                 checked: root.cropThumbnail
                 enabled: root.embedThumbnail
                 modified: root.cropThumbnail !== root.defaultCropThumbnail
@@ -310,7 +308,6 @@ PluginSettings {
 
             SettingsToggleRow {
                 text: I18n.trFor("mediaDownloader", "Embed Metadata")
-                description: I18n.trFor("mediaDownloader", "Write metadata tags (title, artist, etc.) to the output file.")
                 checked: root.embedMetadata
                 modified: root.embedMetadata !== root.defaultEmbedMetadata
                 resetByKeys: false
@@ -341,7 +338,6 @@ PluginSettings {
 
             SettingsToggleRow {
                 text: I18n.trFor("mediaDownloader", "Limit Download Speed")
-                description: I18n.trFor("mediaDownloader", "Throttle downloads to prevent network congestion.")
                 checked: root.limitRate
                 modified: root.limitRate !== root.defaultLimitRate
                 resetByKeys: false
@@ -377,58 +373,26 @@ PluginSettings {
         }
     }
 
-    Column {
-        id: usageSection
-        width: parent ? parent.width : 0
-        spacing: 0
-
-        property bool expanded: true
-
-        SettingsSectionLabel {
-            width: parent.width
-            text: I18n.trFor("mediaDownloader", "How to Use")
-            collapsible: true
-            expanded: usageSection.expanded
-            onToggleRequested: {
-                usageSection.expanded = !usageSection.expanded;
-                if (root.pluginService)
-                    root.saveValue("usageGuideExpanded", usageSection.expanded);
+    UsageGuideSection {
+        settingsRoot: root
+        title: I18n.trFor("mediaDownloader", "How to Use")
+        items: [
+            {
+                icon: "download",
+                title: I18n.trFor("mediaDownloader", "Left-click"),
+                subtitle: I18n.trFor("mediaDownloader", "Open the media downloader popout from the bar pill.")
+            },
+            {
+                icon: "content_paste",
+                title: I18n.trFor("mediaDownloader", "Right-click"),
+                subtitle: I18n.trFor("mediaDownloader", "Paste a URL from the clipboard and open the popout.")
+            },
+            {
+                icon: "drag_indicator",
+                title: I18n.trFor("mediaDownloader", "Drag and Drop"),
+                subtitle: I18n.trFor("mediaDownloader", "Drop a link directly onto the pill to paste it and open the popout.")
             }
-        }
-
-        SettingsGroup {
-            width: parent.width
-            slotColor: SettingsMetrics.controlColor
-            visible: usageSection.expanded
-
-            Repeater {
-                model: [
-                    {
-                        icon: "download",
-                        title: I18n.trFor("mediaDownloader", "Left-click"),
-                        subtitle: I18n.trFor("mediaDownloader", "Open the media downloader popout from the bar pill.")
-                    },
-                    {
-                        icon: "content_paste",
-                        title: I18n.trFor("mediaDownloader", "Right-click"),
-                        subtitle: I18n.trFor("mediaDownloader", "Paste a URL from the clipboard and open the popout.")
-                    },
-                    {
-                        icon: "drag_indicator",
-                        title: I18n.trFor("mediaDownloader", "Drag and Drop"),
-                        subtitle: I18n.trFor("mediaDownloader", "Drop a link directly onto the pill to paste it and open the popout.")
-                    }
-                ]
-
-                delegate: SettingsRow {
-                    required property var modelData
-                    iconName: modelData.icon
-                    iconBox: true
-                    title: modelData.title
-                    subtitle: modelData.subtitle
-                }
-            }
-        }
+        ]
     }
 
     FileBrowserSurfaceModal {

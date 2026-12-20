@@ -20,6 +20,7 @@ Column {
     property bool showCanvasBorder: Defaults.values.showCanvasBorder
     property string editQuality: Defaults.values.editQuality
     property bool modalScaleToContent: Defaults.values.modalScaleToContent
+    property string spacebarAction: Defaults.values.spacebarAction
 
     readonly property var displayTargetOptions: root.config ? root.config.screenOptions([
         {
@@ -43,6 +44,7 @@ Column {
         showCanvasBorder = settings.loadValue("showCanvasBorder", Defaults.values.showCanvasBorder);
         editQuality = String(settings.loadValue("editQuality", Defaults.values.editQuality));
         modalScaleToContent = settings.loadValue("modalScaleToContent", Defaults.values.modalScaleToContent);
+        spacebarAction = String(settings.loadValue("spacebarAction", Defaults.values.spacebarAction));
     }
 
     function save(key, val) {
@@ -105,7 +107,6 @@ Column {
 
             SettingsButtonGroupRow {
                 text: I18n.trFor("quickCapture", "Aspect Ratio")
-                description: I18n.trFor("quickCapture", "Choose the editor shape for portrait or landscape screens.")
                 model: [
                     I18n.trFor("quickCapture", "Landscape"),
                     I18n.trFor("quickCapture", "Portrait")
@@ -189,7 +190,6 @@ Column {
 
             SettingsToggleRow {
                 text: I18n.trFor("quickCapture", "Scale Editor to Screenshot Size")
-                description: I18n.trFor("quickCapture", "Shrink editor to match the captured region.")
                 checked: root.modalScaleToContent
                 modified: root.modalScaleToContent !== Defaults.values.modalScaleToContent
                 resetByKeys: false
@@ -200,6 +200,28 @@ Column {
                 onToggled: isChecked => {
                     root.modalScaleToContent = isChecked;
                     root.save("modalScaleToContent", isChecked);
+                }
+            }
+
+            SettingsDropdownRow {
+                text: I18n.trFor("quickCapture", "Spacebar Action")
+                options: [
+                    I18n.trFor("quickCapture", "Toggle Pan"),
+                    I18n.trFor("quickCapture", "Done"),
+                    I18n.trFor("quickCapture", "Copy"),
+                    I18n.trFor("quickCapture", "Save")
+                ]
+                optionValues: ["pan", "done", "copy", "save"]
+                currentValue: root.spacebarAction
+                modified: root.spacebarAction !== Defaults.values.spacebarAction
+                resetByKeys: false
+                onResetRequested: {
+                    root.spacebarAction = Defaults.values.spacebarAction;
+                    root.save("spacebarAction", Defaults.values.spacebarAction);
+                }
+                onValueChanged: val => {
+                    root.spacebarAction = val;
+                    root.save("spacebarAction", val);
                 }
             }
         }

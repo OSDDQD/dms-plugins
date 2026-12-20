@@ -17,6 +17,9 @@
   "Action on %1": {
     "Action on %1": "الإجراء عند الضغط على %1"
   },
+  "Active": {
+    "Active": "نشط"
+  },
   "Adaptive": {
     "Adaptive": "تكيفي"
   },
@@ -40,6 +43,9 @@
   },
   "Anonymous Copy": {
     "Anonymous Copy": "نسخة مجهولة"
+  },
+  "Applies to panel-triggered captures.": {
+    "Applies to panel-triggered captures.": "ينطبق على اللقطات التي يتم تشغيلها بواسطة اللوحة."
   },
   "Arrow": {
     "Arrow": "سهم متجه"
@@ -68,6 +74,12 @@
   "Auto Balance": {
     "Auto Balance": "موازنة تلقائية"
   },
+  "Auto prefers DankBar.": {
+    "Auto prefers DankBar.": "الوضع التلقائي يفضل DankBar."
+  },
+  "Auto prefers GPU and falls back to %1 (no pause support).": {
+    "Auto prefers GPU and falls back to %1 (no pause support).": "تلقائي يفضل وحدة معالجة الرسومات ويعود إلى %1 (لا يوجد دعم للإيقاف المؤقت)."
+  },
   "Auto-apply background defaults": {
     "Auto-apply background defaults": "تطبيق إعدادات الخلفية الافتراضية تلقائياً"
   },
@@ -88,6 +100,9 @@
   },
   "Automatically stack windows to avoid overlap": {
     "Automatically stack windows to avoid overlap": "ترتيب النوافذ تلقائياً لتجنب التداخل"
+  },
+  "Back": {
+    "Back": "رجوع"
   },
   "Back to Annotation": {
     "Back to Annotation": "العودة إلى التعليق التوضيحي"
@@ -145,6 +160,9 @@
   },
   "Bottom Right": {
     "Bottom Right": "أسفل اليمين"
+  },
+  "Browse": {
+    "Browse": "تصفح"
   },
   "Callout": {
     "Callout": "وسيلة إيضاح"
@@ -212,6 +230,9 @@
   "Close Control Center before capturing when triggered from the Control Center panel. Shortcuts and IPC captures are unaffected.": {
     "Close Control Center before capturing when triggered from the Control Center panel. Shortcuts and IPC captures are unaffected.": "أغلق مركز التحكم قبل الالتقاط عند تشغيله من لوحة مركز التحكم. الاختصارات وعمليات الالتقاط عبر IPC لا تتأثر."
   },
+  "Close Control Center before panel-triggered captures.": {
+    "Close Control Center before panel-triggered captures.": "أغلق مركز التحكم قبل اللقطات التي يتم تشغيلها بواسطة اللوحة."
+  },
   "Color": {
     "Color": "اللون"
   },
@@ -223,6 +244,9 @@
   },
   "Color Picker": {
     "Color Picker": "اداة اختيار الالوان"
+  },
+  "Compact Bottom Toolbar": {
+    "Compact Bottom Toolbar": "شريط أدوات سفلي مدمج"
   },
   "Configure up to %1 quick-access tool presets. Right-click during capture to open the radial menu.": {
     "Configure up to %1 quick-access tool presets. Right-click during capture to open the radial menu.": "قم بتهيئة ما يصل إلى %1 إعدادات مسبقة لأدوات الوصول السريع. انقر بزر الماوس الأيمن أثناء الالتقاط لفتح القائمة الشعاعية."
@@ -311,6 +335,9 @@
   "Dim Intensity": {
     "Dim Intensity": "شدة التعتيم"
   },
+  "Dim Pill When Unhovered": {
+    "Dim Pill When Unhovered": "تعتيم القرص عند عدم التمرير فوقه"
+  },
   "Discard & Close": {
     "Discard & Close": "تجاهل وإغلاق"
   },
@@ -331,6 +358,9 @@
   },
   "Draw an outer ring using the stamp number color": {
     "Draw an outer ring using the stamp number color": "ارسم حلقة خارجية باستخدام لون رقم الطابع"
+  },
+  "Drop an image onto the bar icon to annotate it.": {
+    "Drop an image onto the bar icon to annotate it.": "قم بإسقاط صورة على أيقونة الشريط للتعليق عليها."
   },
   "Drop image onto bar icon to annotate it": {
     "Drop image onto bar icon to annotate it": "أفلت الصورة على أيقونة الشريط للتعليق عليها"
@@ -362,6 +392,9 @@
   "Eraser": {
     "Eraser": "الممحاة"
   },
+  "Fade the floating pill when not hovered.": {
+    "Fade the floating pill when not hovered.": "تلاشي القرص العائم عند عدم التمرير فوقه."
+  },
   "Failed to convert recording to GIF.": {
     "Failed to convert recording to GIF.": "فشل تحويل التسجيل إلى GIF."
   },
@@ -382,6 +415,9 @@
   },
   "Failed to save screenshot": {
     "Failed to save screenshot": "فشل حفظ لقطة الشاشة"
+  },
+  "Fallback if no DankBar": {
+    "Fallback if no DankBar": "خيار احتياطي إذا لم يوجد DankBar"
   },
   "File": {
     "File": "ملف"
@@ -443,6 +479,9 @@
   "From Clipboard": {
     "From Clipboard": "من الحافظة"
   },
+  "Full": {
+    "Full": "كامل"
+  },
   "Fullscreen": {
     "Fullscreen": "ملء الشاشة"
   },
@@ -454,6 +493,9 @@
   },
   "GPU encoder failed. Retrying with %1...": {
     "GPU encoder failed. Retrying with %1...": "فشل مشفر وحدة معالجة الرسومات. إعادة المحاولة باستخدام %1..."
+  },
+  "General": {
+    "General": "عام"
   },
   "General Shortcuts": {
     "General Shortcuts": "اختصارات عامة"
@@ -469,6 +511,9 @@
   },
   "Help": {
     "Help": "مساعدة"
+  },
+  "Hidden": {
+    "Hidden": "مخفي"
   },
   "Hide Annotations": {
     "Hide Annotations": "إخفاء التعليقات التوضيحية"
@@ -497,8 +542,14 @@
   "Hover Trigger Delay": {
     "Hover Trigger Delay": "تأخير تفعيل التحويم"
   },
+  "How to Use": {
+    "How to Use": "كيفية الاستخدام"
+  },
   "IPC Commands": {
     "IPC Commands": "أوامر IPC"
+  },
+  "Icon only": {
+    "Icon only": "أيقونة فقط"
   },
   "Image": {
     "Image": "صورة"
@@ -575,6 +626,12 @@
   "Left Click": {
     "Left Click": "النقر الأيسر"
   },
+  "Left Click Action": {
+    "Left Click Action": "إجراء النقر الأيسر"
+  },
+  "Left-click": {
+    "Left-click": "نقرة يسارية"
+  },
   "Light": {
     "Light": "خفيف"
   },
@@ -605,6 +662,9 @@
   "Merging audio tracks...": {
     "Merging audio tracks...": "جاري دمج المسارات الصوتية..."
   },
+  "Mic": {
+    "Mic": "ميكروفون"
+  },
   "Microphone": {
     "Microphone": "الميكروفون"
   },
@@ -616,6 +676,9 @@
   },
   "Middle Click Action": {
     "Middle Click Action": "إجراء النقر بزر الفأرة الأوسط"
+  },
+  "Middle-click": {
+    "Middle-click": "نقرة وسطى"
   },
   "Minimize Delay": {
     "Minimize Delay": "تقليل التأخير"
@@ -705,13 +768,16 @@
     "Open Captures Folder": "فتح مجلد اللقطات"
   },
   "Open Folder": {
-    "Open Folder": ""
+    "Open Folder": "فتح المجلد"
   },
   "Open Image": {
     "Open Image": "فتح الصورة"
   },
   "Open folder": {
     "Open folder": "فتح المجلد"
+  },
+  "Open the Quick Capture menu popout.": {
+    "Open the Quick Capture menu popout.": "افتح قائمة الالتقاط السريع المنبثقة."
   },
   "Outline Variant": {
     "Outline Variant": "تباين المخطط التفصيلي"
@@ -763,6 +829,9 @@
   },
   "Pixelate Intensity": {
     "Pixelate Intensity": "كثافة التنميط"
+  },
+  "Popout Menu": {
+    "Popout Menu": "قائمة منبثقة"
   },
   "Popup": {
     "Popup": "نافذة منبثقة"
@@ -833,6 +902,9 @@
   "Recent History": {
     "Recent History": "السجل الحديث"
   },
+  "Record": {
+    "Record": "تسجيل"
+  },
   "Record Fullscreen": {
     "Record Fullscreen": "تسجيل الشاشة الكاملة"
   },
@@ -856,6 +928,9 @@
   },
   "Recording Folder": {
     "Recording Folder": "مجلد التسجيل"
+  },
+  "Recording Interface": {
+    "Recording Interface": "واجهة التسجيل"
   },
   "Recording Paused": {
     "Recording Paused": "تم إيقاف التسجيل مؤقتاً"
@@ -907,6 +982,9 @@
   },
   "Right Click Action": {
     "Right Click Action": "إجراء النقر بالزر الأيمن"
+  },
+  "Right-click": {
+    "Right-click": "نقرة يمنية"
   },
   "Rotate Left": {
     "Rotate Left": "تدوير لليسار"
@@ -983,6 +1061,9 @@
   "Screenshot saved to %1": {
     "Screenshot saved to %1": "تم حفظ لقطة الشاشة في %1"
   },
+  "Scroll": {
+    "Scroll": "تمرير"
+  },
   "Scroll Interval": {
     "Scroll Interval": "فاصل التمرير"
   },
@@ -1041,13 +1122,13 @@
     "Show Pill Border": "إظهار حدود الحبة"
   },
   "Show Recording Controls": {
-    "Show Recording Controls": ""
+    "Show Recording Controls": "إظهار عناصر تحكم التسجيل"
   },
   "Show Recording Dot": {
-    "Show Recording Dot": ""
+    "Show Recording Dot": "إظهار نقطة التسجيل"
   },
   "Show Recording Timer": {
-    "Show Recording Timer": ""
+    "Show Recording Timer": "إظهار مؤقت التسجيل"
   },
   "Show Region Border": {
     "Show Region Border": "إظهار حدود المنطقة"
@@ -1063,6 +1144,12 @@
   },
   "Show only the image on a transparent background": {
     "Show only the image on a transparent background": "إظهار الصورة فقط على خلفية شفافة"
+  },
+  "Shrink editor to match the captured region.": {
+    "Shrink editor to match the captured region.": "تقليص المحرر ليتناسب مع المنطقة الملتقطة."
+  },
+  "Size": {
+    "Size": "الحجم"
   },
   "Skip confirmation": {
     "Skip confirmation": "تخطي التأكيد"
@@ -1081,6 +1168,9 @@
   },
   "Solid Line": {
     "Solid Line": "خط مستقيم"
+  },
+  "Spacebar Action": {
+    "Spacebar Action": "إجراء مفتاح المسافة"
   },
   "Spawn Position": {
     "Spawn Position": "موقع الظهور"
@@ -1154,6 +1244,12 @@
   "Toggle Annotations": {
     "Toggle Annotations": "تبديل التعليقات التوضيحية"
   },
+  "Toggle Menu (IPC)": {
+    "Toggle Menu (IPC)": "تبديل القائمة (IPC)"
+  },
+  "Toggle Pan": {
+    "Toggle Pan": "تبديل التحريك"
+  },
   "Toggle Start / Stop": {
     "Toggle Start / Stop": "تبديل البدء / الإيقاف"
   },
@@ -1202,6 +1298,12 @@
   "Trigger on Hover": {
     "Trigger on Hover": "التشغيل عند التحويم"
   },
+  "Trigger the configured middle-click capture action.": {
+    "Trigger the configured middle-click capture action.": "تنشيط إجراء الالتقاط المكون للنقر الأوسط."
+  },
+  "Trigger the configured right-click capture action.": {
+    "Trigger the configured right-click capture action.": "تنشيط إجراء الالتقاط المكون للنقر الأيمن."
+  },
   "Type note...": {
     "Type note...": "اكتب ملاحظة..."
   },
@@ -1246,6 +1348,9 @@
   },
   "When enabled, the editor shrinks to match the captured region instead of filling %1% of the screen.": {
     "When enabled, the editor shrinks to match the captured region instead of filling %1% of the screen.": "عند التفعيل، يتقلص المحرر ليتناسب مع المنطقة الملتقطة بدلاً من ملء %1% من الشاشة."
+  },
+  "Where recording status and controls appear. Auto prefers DankBar.": {
+    "Where recording status and controls appear. Auto prefers DankBar.": "مكان ظهور حالة التسجيل وعناصر التحكم. الوضع التلقائي يفضل DankBar."
   },
   "Window": {
     "Window": "نافذة"

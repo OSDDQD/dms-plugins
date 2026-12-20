@@ -4,6 +4,7 @@ import qs.DCommon.Widgets
 import qs.Modules.Plugins
 import qs.Modules.Settings.Widgets
 import "./shared"
+import "emoji-data.js" as EmojiData
 
 PluginSettings {
     id: root
@@ -17,6 +18,8 @@ PluginSettings {
     readonly property string defaultDefaultSkinTone: "default"
     readonly property int defaultEmojisPerRow: 8
     readonly property bool defaultShowCopyToast: true
+    readonly property string defaultSearchLanguage: "auto"
+    readonly property var searchLocaleItems: EmojiData.getSearchLocales()
 
     property string defaultAction: defaultDefaultAction
     property string defaultCategory: defaultDefaultCategory
@@ -25,6 +28,7 @@ PluginSettings {
     property string defaultSkinTone: defaultDefaultSkinTone
     property int emojisPerRow: defaultEmojisPerRow
     property bool showCopyToast: defaultShowCopyToast
+    property string searchLanguage: defaultSearchLanguage
 
     function loadSettings() {
         if (!pluginService)
@@ -36,9 +40,8 @@ PluginSettings {
         defaultSkinTone = loadValue("defaultSkinTone", defaultDefaultSkinTone);
         emojisPerRow = loadValue("emojisPerRow", defaultEmojisPerRow);
         showCopyToast = loadValue("showCopyToast", defaultShowCopyToast);
-        usageSection.expanded = loadValue("usageGuideExpanded", true);
+        searchLanguage = loadValue("searchLanguage", defaultSearchLanguage);
         ipcSection.expanded = loadValue("ipcCommandsExpanded", true);
-        creditsSection.expanded = loadValue("creditsExpanded", true);
     }
 
     Component.onCompleted: loadSettings()
@@ -106,6 +109,31 @@ PluginSettings {
                 }
             }
 
+            SettingsDropdownRow {
+                text: I18n.trFor("emojiPicker", "Search Language")
+                description: I18n.trFor("emojiPicker", "English is always searchable. Auto also loads your current UI or system language.")
+                options: [
+                    I18n.trFor("emojiPicker", "Auto (UI / System)"),
+                    I18n.trFor("emojiPicker", "English only")
+                ].concat(root.searchLocaleItems.map(item => item.label)).concat([
+                    I18n.trFor("emojiPicker", "All Languages")
+                ])
+                optionValues: ["auto", "en"]
+                    .concat(root.searchLocaleItems.map(item => item.code))
+                    .concat(["all"])
+                currentValue: root.searchLanguage
+                modified: root.searchLanguage !== root.defaultSearchLanguage
+                resetByKeys: false
+                onResetRequested: {
+                    root.searchLanguage = root.defaultSearchLanguage;
+                    root.saveValue("searchLanguage", root.defaultSearchLanguage);
+                }
+                onValueChanged: val => {
+                    root.searchLanguage = val;
+                    root.saveValue("searchLanguage", val);
+                }
+            }
+
             SettingsSliderRow {
                 text: I18n.trFor("emojiPicker", "Recent History Size")
                 minimum: 5
@@ -167,7 +195,6 @@ PluginSettings {
 
             SettingsDropdownRow {
                 text: I18n.trFor("emojiPicker", "Picker Size")
-                description: I18n.trFor("emojiPicker", "Choose the modal size that best fits your display.")
                 options: [
                     I18n.trFor("emojiPicker", "Compact (500 px)"),
                     I18n.trFor("emojiPicker", "Comfortable (560 px)"),
@@ -189,7 +216,6 @@ PluginSettings {
 
             SettingsDropdownRow {
                 text: I18n.trFor("emojiPicker", "Skin Tone")
-                description: I18n.trFor("emojiPicker", "Default skin tone modifier for people and hand emojis.")
                 options: [
                     "✋ " + I18n.trFor("emojiPicker", "Default"),
                     "✋🏻 " + I18n.trFor("emojiPicker", "Light"),
@@ -214,7 +240,6 @@ PluginSettings {
 
             SettingsSliderRow {
                 text: I18n.trFor("emojiPicker", "Emojis Per Row")
-                description: I18n.trFor("emojiPicker", "Number of emojis displayed per row. Each emoji stays square.")
                 minimum: 4
                 maximum: 16
                 step: 1
@@ -248,7 +273,6 @@ PluginSettings {
 
             SettingsToggleRow {
                 text: I18n.trFor("emojiPicker", "Copy Confirmation")
-                description: I18n.trFor("emojiPicker", "Show a toast containing the emoji after copying it.")
                 checked: root.showCopyToast
                 modified: root.showCopyToast !== root.defaultShowCopyToast
                 resetByKeys: false
@@ -264,88 +288,56 @@ PluginSettings {
         }
     }
 
-    Column {
-        id: usageSection
-        width: parent ? parent.width : 0
-        spacing: 0
-
-        property bool expanded: true
-
-        SettingsSectionLabel {
-            width: parent.width
-            text: I18n.trFor("emojiPicker", "How to Use")
-            collapsible: true
-            expanded: usageSection.expanded
-            onToggleRequested: {
-                usageSection.expanded = !usageSection.expanded;
-                if (root.pluginService)
-                    root.saveValue("usageGuideExpanded", usageSection.expanded);
+    UsageGuideSection {
+        settingsRoot: root
+        title: I18n.trFor("emojiPicker", "How to Use")
+        items: [
+            {
+                icon: "content_copy",
+                title: I18n.trFor("emojiPicker", "Left-click / Enter"),
+                subtitle: I18n.trFor("emojiPicker", "Copy the selected emoji when the queue is empty.")
+            },
+            {
+                icon: "content_paste",
+                title: I18n.trFor("emojiPicker", "Right-click"),
+                subtitle: I18n.trFor("emojiPicker", "Copy and paste the selected emoji, or press Ctrl+Enter.")
+            },
+            {
+                icon: "playlist_add",
+                title: I18n.trFor("emojiPicker", "Queue Emojis"),
+                subtitle: I18n.trFor("emojiPicker", "Hold Shift while clicking or pressing Enter to add emojis to the queue.")
+            },
+            {
+                icon: "done_all",
+                title: I18n.trFor("emojiPicker", "Confirm Queue"),
+                subtitle: I18n.trFor("emojiPicker", "Press Enter to copy the queued sequence or Ctrl+Enter to paste it.")
+            },
+            {
+                icon: "backspace",
+                title: I18n.trFor("emojiPicker", "Remove Queued"),
+                subtitle: I18n.trFor("emojiPicker", "Press Backspace to remove the last queued emoji.")
+            },
+            {
+                icon: "keyboard_arrow_down",
+                title: I18n.trFor("emojiPicker", "Focus Grid"),
+                subtitle: I18n.trFor("emojiPicker", "Press Down or Tab to move from the search box to the first emoji.")
+            },
+            {
+                icon: "open_with",
+                title: I18n.trFor("emojiPicker", "Grid Navigation"),
+                subtitle: I18n.trFor("emojiPicker", "Use Ctrl+H/J/K/L for Vim-style navigation across the grid.")
+            },
+            {
+                icon: "search_off",
+                title: I18n.trFor("emojiPicker", "Clear Search"),
+                subtitle: I18n.trFor("emojiPicker", "Press Backspace or Delete in the grid with an empty queue to reset search.")
+            },
+            {
+                icon: "close",
+                title: I18n.trFor("emojiPicker", "Escape"),
+                subtitle: I18n.trFor("emojiPicker", "Discard the queue, or close the picker when the queue is empty.")
             }
-        }
-
-        SettingsGroup {
-            width: parent.width
-            slotColor: SettingsMetrics.controlColor
-            visible: usageSection.expanded
-
-            Repeater {
-                model: [
-                    {
-                        icon: "content_copy",
-                        title: I18n.trFor("emojiPicker", "Left-click / Enter"),
-                        subtitle: I18n.trFor("emojiPicker", "Copy the selected emoji when the queue is empty.")
-                    },
-                    {
-                        icon: "content_paste",
-                        title: I18n.trFor("emojiPicker", "Right-click"),
-                        subtitle: I18n.trFor("emojiPicker", "Copy and paste the selected emoji, or press Ctrl+Enter.")
-                    },
-                    {
-                        icon: "playlist_add",
-                        title: I18n.trFor("emojiPicker", "Queue Emojis"),
-                        subtitle: I18n.trFor("emojiPicker", "Hold Shift while clicking or pressing Enter to add emojis to the queue.")
-                    },
-                    {
-                        icon: "done_all",
-                        title: I18n.trFor("emojiPicker", "Confirm Queue"),
-                        subtitle: I18n.trFor("emojiPicker", "Press Enter to copy the queued sequence or Ctrl+Enter to paste it.")
-                    },
-                    {
-                        icon: "backspace",
-                        title: I18n.trFor("emojiPicker", "Remove Queued"),
-                        subtitle: I18n.trFor("emojiPicker", "Press Backspace to remove the last queued emoji.")
-                    },
-                    {
-                        icon: "keyboard_arrow_down",
-                        title: I18n.trFor("emojiPicker", "Focus Grid"),
-                        subtitle: I18n.trFor("emojiPicker", "Press Down or Tab to move from the search box to the first emoji.")
-                    },
-                    {
-                        icon: "open_with",
-                        title: I18n.trFor("emojiPicker", "Grid Navigation"),
-                        subtitle: I18n.trFor("emojiPicker", "Use Ctrl+H/J/K/L for Vim-style navigation across the grid.")
-                    },
-                    {
-                        icon: "search_off",
-                        title: I18n.trFor("emojiPicker", "Clear Search"),
-                        subtitle: I18n.trFor("emojiPicker", "Press Backspace or Delete in the grid with an empty queue to reset search.")
-                    },
-                    {
-                        icon: "close",
-                        title: I18n.trFor("emojiPicker", "Escape"),
-                        subtitle: I18n.trFor("emojiPicker", "Discard the queue, or close the picker when the queue is empty.")
-                    }
-                ]
-
-                delegate: SettingsRow {
-                    required property var modelData
-                    iconName: modelData.icon
-                    iconBox: true
-                    title: modelData.title
-                    subtitle: modelData.subtitle
-                }
-            }
-        }
+        ]
     }
 
     Column {
@@ -399,57 +391,28 @@ PluginSettings {
         }
     }
 
-    Column {
-        id: creditsSection
-        width: parent ? parent.width : 0
-        spacing: 0
-
-        property bool expanded: true
-
-        SettingsSectionLabel {
-            width: parent.width
-            text: I18n.trFor("emojiPicker", "Credits")
-            collapsible: true
-            expanded: creditsSection.expanded
-            onToggleRequested: {
-                creditsSection.expanded = !creditsSection.expanded;
-                if (root.pluginService)
-                    root.saveValue("creditsExpanded", creditsSection.expanded);
+    CreditsSection {
+        settingsRoot: root
+        title: I18n.trFor("emojiPicker", "Credits")
+        items: [
+            {
+                author: "Emote",
+                url: "https://github.com/tom-james-watson/emote",
+                role: I18n.trFor("emojiPicker", "Emoji catalog and inspiration."),
+                icon: "mood"
+            },
+            {
+                author: "OpenMoji",
+                url: "https://openmoji.org/",
+                role: I18n.trFor("emojiPicker", "Emoji metadata."),
+                icon: "palette"
+            },
+            {
+                author: "Unicode CLDR",
+                url: "https://github.com/unicode-org/cldr/tree/main/common/annotations",
+                role: I18n.trFor("emojiPicker", "Multilingual emoji search annotations (Unicode-3.0)."),
+                icon: "translate"
             }
-        }
-
-        SettingsGroup {
-            width: parent.width
-            slotColor: SettingsMetrics.controlColor
-            visible: creditsSection.expanded
-
-            Repeater {
-                model: [
-                    {
-                        author: "Emote",
-                        url: "https://github.com/tom-james-watson/emote",
-                        role: I18n.trFor("emojiPicker", "Emoji catalog and inspiration."),
-                        icon: "mood"
-                    },
-                    {
-                        author: "OpenMoji",
-                        url: "https://openmoji.org/",
-                        role: I18n.trFor("emojiPicker", "Emoji metadata."),
-                        icon: "palette"
-                    }
-                ]
-
-                delegate: SettingsRow {
-                    required property var modelData
-                    title: modelData.author
-                    subtitle: modelData.role
-                    iconName: modelData.icon
-                    iconBox: true
-                    clickable: true
-                    showChevron: true
-                    onClicked: Qt.openUrlExternally(modelData.url)
-                }
-            }
-        }
+        ]
     }
 }

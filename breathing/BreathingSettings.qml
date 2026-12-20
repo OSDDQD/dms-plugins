@@ -4,6 +4,7 @@ import qs.DCommon.Widgets
 import qs.Modals.FileBrowser
 import qs.Modules.Plugins
 import qs.Modules.Settings.Widgets
+import "./shared"
 
 PluginSettings {
     id: root
@@ -50,7 +51,6 @@ PluginSettings {
         defaultSoundVolume = loadValue("defaultSoundVolume", defaultDefaultSoundVolume);
         customSoundPath = loadValue("customSoundPath", defaultCustomSoundPath);
         animationStyle = loadValue("animationStyle", defaultAnimationStyle);
-        usageSection.expanded = loadValue("usageGuideExpanded", true);
     }
 
     Component.onCompleted: loadSettings()
@@ -71,7 +71,7 @@ PluginSettings {
 
             SettingsToggleRow {
                 text: I18n.trFor("breathing", "Auto-start Exercise")
-                description: I18n.trFor("breathing", "Start exercise automatically on login.")
+                description: I18n.trFor("breathing", "Starts on login.")
                 checked: root.enableAutoStart
                 modified: root.enableAutoStart !== root.defaultEnableAutoStart
                 resetByKeys: false
@@ -236,7 +236,7 @@ PluginSettings {
             SettingsTextFieldRow {
                 id: customSoundField
                 text: I18n.trFor("breathing", "Custom Sound File")
-                description: I18n.trFor("breathing", "Absolute path to custom audio.")
+                description: I18n.trFor("breathing", "Absolute file path.")
                 placeholderText: "/home/user/sounds/my-sound.ogg"
                 value: root.customSoundPath
                 visible: root.enableSound && root.soundType === "custom"
@@ -299,58 +299,26 @@ PluginSettings {
         }
     }
 
-    Column {
-        id: usageSection
-        width: parent ? parent.width : 0
-        spacing: 0
-
-        property bool expanded: true
-
-        SettingsSectionLabel {
-            width: parent.width
-            text: I18n.trFor("breathing", "How to Use")
-            collapsible: true
-            expanded: usageSection.expanded
-            onToggleRequested: {
-                usageSection.expanded = !usageSection.expanded;
-                if (root.pluginService)
-                    root.saveValue("usageGuideExpanded", usageSection.expanded);
+    UsageGuideSection {
+        settingsRoot: root
+        title: I18n.trFor("breathing", "How to Use")
+        items: [
+            {
+                icon: "play_arrow",
+                title: I18n.trFor("breathing", "Left-click"),
+                subtitle: I18n.trFor("breathing", "Start or pause the breathing session.")
+            },
+            {
+                icon: "stop",
+                title: I18n.trFor("breathing", "Right-click"),
+                subtitle: I18n.trFor("breathing", "Stop and reset the current session.")
+            },
+            {
+                icon: "self_improvement",
+                title: I18n.trFor("breathing", "Popout"),
+                subtitle: I18n.trFor("breathing", "Choose from different breathing techniques.")
             }
-        }
-
-        SettingsGroup {
-            width: parent.width
-            slotColor: SettingsMetrics.controlColor
-            visible: usageSection.expanded
-
-            Repeater {
-                model: [
-                    {
-                        icon: "play_arrow",
-                        title: I18n.trFor("breathing", "Left-click"),
-                        subtitle: I18n.trFor("breathing", "Start or pause the breathing session.")
-                    },
-                    {
-                        icon: "stop",
-                        title: I18n.trFor("breathing", "Right-click"),
-                        subtitle: I18n.trFor("breathing", "Stop and reset the current session.")
-                    },
-                    {
-                        icon: "self_improvement",
-                        title: I18n.trFor("breathing", "Popout"),
-                        subtitle: I18n.trFor("breathing", "Choose from different breathing techniques.")
-                    }
-                ]
-
-                delegate: SettingsRow {
-                    required property var modelData
-                    iconName: modelData.icon
-                    iconBox: true
-                    title: modelData.title
-                    subtitle: modelData.subtitle
-                }
-            }
-        }
+        ]
     }
 
     FileBrowserSurfaceModal {

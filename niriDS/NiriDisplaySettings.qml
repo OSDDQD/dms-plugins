@@ -27,7 +27,6 @@ PluginSettings {
         fallbackDisplay = loadValue("fallbackDisplay", defaultFallbackDisplay);
         bgOpacity = loadValue("bgOpacity", defaultBgOpacity);
         ipcSection.expanded = loadValue("ipcCommandsExpanded", false);
-        usageSection.expanded = loadValue("usageGuideExpanded", true);
     }
 
     Component.onCompleted: loadSettings()
@@ -48,7 +47,6 @@ PluginSettings {
 
             SettingsDropdownRow {
                 text: I18n.trFor("niriDS", "When monitor is connected")
-                description: I18n.trFor("niriDS", "Choose what happens automatically when an external monitor is plugged in")
                 options: [
                     I18n.trFor("niriDS", "Show Menu"),
                     I18n.trFor("niriDS", "External Only"),
@@ -90,7 +88,7 @@ PluginSettings {
             SettingsTextFieldRow {
                 id: fallbackDisplayField
                 text: I18n.trFor("niriDS", "Preferred internal display")
-                description: I18n.trFor("niriDS", "The name of your laptop display (e.g. eDP-1). Leave empty for auto-detection.")
+                description: I18n.trFor("niriDS", "e.g. eDP-1. Empty = auto-detect.")
                 placeholderText: "eDP-1"
                 value: root.fallbackDisplay
                 modified: root.fallbackDisplay !== root.defaultFallbackDisplay
@@ -107,7 +105,6 @@ PluginSettings {
 
             SettingsSliderRow {
                 text: I18n.trFor("niriDS", "Modal Background Opacity")
-                description: I18n.trFor("niriDS", "Adjust the background dimming opacity when the display settings modal is open")
                 minimum: 0
                 maximum: 100
                 step: 5
@@ -205,52 +202,20 @@ PluginSettings {
         }
     }
 
-    Column {
-        id: usageSection
-        width: parent ? parent.width : 0
-        spacing: 0
-
-        property bool expanded: true
-
-        SettingsSectionLabel {
-            width: parent.width
-            text: I18n.trFor("niriDS", "How to Use")
-            collapsible: true
-            expanded: usageSection.expanded
-            onToggleRequested: {
-                usageSection.expanded = !usageSection.expanded;
-                if (root.pluginService)
-                    root.saveValue("usageGuideExpanded", usageSection.expanded);
+    UsageGuideSection {
+        settingsRoot: root
+        title: I18n.trFor("niriDS", "How to Use")
+        items: [
+            {
+                icon: "monitor",
+                title: I18n.trFor("niriDS", "Display Selector"),
+                subtitle: I18n.trFor("niriDS", "Open the display selector from the Control Center or configured keybindings.")
+            },
+            {
+                icon: "tune",
+                title: I18n.trFor("niriDS", "Manual Control"),
+                subtitle: I18n.trFor("niriDS", "Manual Control toggles are session-only; use DMS Settings → Displays for persistent settings.")
             }
-        }
-
-        SettingsGroup {
-            width: parent.width
-            slotColor: SettingsMetrics.controlColor
-            visible: usageSection.expanded
-
-            Repeater {
-                model: [
-                    {
-                        icon: "monitor",
-                        title: I18n.trFor("niriDS", "Display Selector"),
-                        subtitle: I18n.trFor("niriDS", "Open the display selector from the Control Center or configured keybindings.")
-                    },
-                    {
-                        icon: "tune",
-                        title: I18n.trFor("niriDS", "Manual Control"),
-                        subtitle: I18n.trFor("niriDS", "Manual Control toggles are session-only; use DMS Settings → Displays for persistent settings.")
-                    }
-                ]
-
-                delegate: SettingsRow {
-                    required property var modelData
-                    iconName: modelData.icon
-                    iconBox: true
-                    title: modelData.title
-                    subtitle: modelData.subtitle
-                }
-            }
-        }
+        ]
     }
 }

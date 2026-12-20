@@ -9,6 +9,8 @@ PluginSettings {
     id: root
     pluginId: "bongoCat"
 
+    readonly property color groupSlotColor: (root.pluginService && root.pluginService.isDesktopInstance) ? SettingsMetrics.rowColor : SettingsMetrics.controlColor
+
     readonly property string defaultCatSkin: "classic"
     readonly property int defaultCatSizePercent: 100
     readonly property int defaultCatYOffset: 0
@@ -74,8 +76,6 @@ PluginSettings {
         soundOnMouse = loadValue("soundOnMouse", defaultSoundOnMouse);
         desktopBackgroundOpacity = loadValue("desktopBackgroundOpacity", defaultDesktopBackgroundOpacity);
         desktopShowMetrics = loadValue("desktopShowMetrics", defaultDesktopShowMetrics);
-        usageSection.expanded = loadValue("usageGuideExpanded", true);
-        creditsSection.expanded = loadValue("creditsExpanded", true);
     }
 
     Component.onCompleted: loadSettings()
@@ -92,11 +92,10 @@ PluginSettings {
 
         SettingsGroup {
             width: parent.width
-            slotColor: SettingsMetrics.controlColor
+            slotColor: root.groupSlotColor
 
             SettingsDropdownRow {
                 text: I18n.trFor("bongoCat", "Cat Skin")
-                description: I18n.trFor("bongoCat", "Choose between the classic vector font cat or the pixel doodle sprite skin.")
                 options: [
                     I18n.trFor("bongoCat", "Classic (Vector)"),
                     I18n.trFor("bongoCat", "Pixel Doodle")
@@ -156,7 +155,6 @@ PluginSettings {
             SettingsDropdownRow {
                 visible: root.catSkin === "pixel"
                 text: I18n.trFor("bongoCat", "Cat Color")
-                description: I18n.trFor("bongoCat", "Choose a color pattern for the Pixel Doodle skin.")
                 options: [
                     I18n.trFor("bongoCat", "Classic White"),
                     I18n.trFor("bongoCat", "Midnight Black"),
@@ -184,7 +182,6 @@ PluginSettings {
             SettingsDropdownRow {
                 visible: root.catSkin !== "pixel"
                 text: I18n.trFor("bongoCat", "Cat Color")
-                description: I18n.trFor("bongoCat", "Choose cat color style.")
                 options: [
                     I18n.trFor("bongoCat", "Classic B/W"),
                     I18n.trFor("bongoCat", "Theme Primary"),
@@ -209,14 +206,13 @@ PluginSettings {
                 visible: root.catSkin !== "pixel" && root.catColorMode === "custom"
                 settingKey: "catCustomColor"
                 label: I18n.trFor("bongoCat", "Custom Color")
-                description: I18n.trFor("bongoCat", "Used when Cat Color is set to Custom.")
                 defaultValue: Theme.primary
             }
 
             SettingsToggleRow {
                 visible: root.catSkin !== "pixel"
                 text: I18n.trFor("bongoCat", "Classic Color on Idle")
-                description: I18n.trFor("bongoCat", "Return the cat to the classic black and white color when sleeping or idle.")
+                description: I18n.trFor("bongoCat", "Black and white when sleeping or idle.")
                 checked: root.classicIdle
                 modified: root.classicIdle !== root.defaultClassicIdle
                 resetByKeys: false
@@ -258,11 +254,10 @@ PluginSettings {
 
         SettingsGroup {
             width: parent.width
-            slotColor: SettingsMetrics.controlColor
+            slotColor: root.groupSlotColor
 
             SettingsSliderRow {
                 text: I18n.trFor("bongoCat", "Sleep Timeout")
-                description: I18n.trFor("bongoCat", "Inactivity time before the cat falls asleep.")
                 minimum: 1
                 maximum: 10
                 step: 1
@@ -282,7 +277,7 @@ PluginSettings {
 
             SettingsSliderRow {
                 text: I18n.trFor("bongoCat", "Paw Hold Duration")
-                description: I18n.trFor("bongoCat", "How long the paws stay down after a key press (0 for instant).")
+                description: I18n.trFor("bongoCat", "0 for instant release.")
                 minimum: 0
                 maximum: 100
                 step: 5
@@ -302,7 +297,6 @@ PluginSettings {
 
             SettingsToggleRow {
                 text: I18n.trFor("bongoCat", "Space/Enter Double Slam")
-                description: I18n.trFor("bongoCat", "Pressing Space or Enter triggers both paws to slam the table.")
                 checked: root.doubleSlam
                 modified: root.doubleSlam !== root.defaultDoubleSlam
                 resetByKeys: false
@@ -318,7 +312,7 @@ PluginSettings {
 
             SettingsToggleRow {
                 text: I18n.trFor("bongoCat", "Mouse Interaction")
-                description: I18n.trFor("bongoCat", "Animate paws on mouse clicks and scroll.")
+                description: I18n.trFor("bongoCat", "Paws react to clicks and scroll.")
                 checked: root.mouseEnabled
                 modified: root.mouseEnabled !== root.defaultMouseEnabled
                 resetByKeys: false
@@ -351,7 +345,6 @@ PluginSettings {
             SettingsToggleRow {
                 visible: root.showMetrics
                 text: I18n.trFor("bongoCat", "Show Metrics in Bar")
-                description: I18n.trFor("bongoCat", "Also show WPM and correction rate next to the cat in the bar.")
                 checked: root.metricsInBar
                 modified: root.metricsInBar !== root.defaultMetricsInBar
                 resetByKeys: false
@@ -368,7 +361,6 @@ PluginSettings {
             SettingsSliderRow {
                 visible: root.showMetrics
                 text: I18n.trFor("bongoCat", "Measurement Window")
-                description: I18n.trFor("bongoCat", "Time span the speed and correction rate are averaged over.")
                 minimum: 5
                 maximum: 120
                 step: 5
@@ -399,11 +391,10 @@ PluginSettings {
 
         SettingsGroup {
             width: parent.width
-            slotColor: SettingsMetrics.controlColor
+            slotColor: root.groupSlotColor
 
             SettingsToggleRow {
                 text: I18n.trFor("bongoCat", "Enable Sounds")
-                description: I18n.trFor("bongoCat", "Play a soft key-click sound as you type.")
                 checked: root.soundEnabled
                 modified: root.soundEnabled !== root.defaultSoundEnabled
                 resetByKeys: false
@@ -420,7 +411,6 @@ PluginSettings {
             SettingsDropdownRow {
                 visible: root.soundEnabled
                 text: I18n.trFor("bongoCat", "Sound Profile")
-                description: I18n.trFor("bongoCat", "Choose the type of key-click sound.")
                 options: [
                     I18n.trFor("bongoCat", "Bongo"),
                     I18n.trFor("bongoCat", "Pop")
@@ -462,7 +452,6 @@ PluginSettings {
             SettingsToggleRow {
                 visible: root.soundEnabled && root.mouseEnabled
                 text: I18n.trFor("bongoCat", "Mouse Clicks")
-                description: I18n.trFor("bongoCat", "Also play a click on mouse buttons.")
                 checked: root.soundOnMouse
                 modified: root.soundOnMouse !== root.defaultSoundOnMouse
                 resetByKeys: false
@@ -489,7 +478,7 @@ PluginSettings {
 
         SettingsGroup {
             width: parent.width
-            slotColor: SettingsMetrics.controlColor
+            slotColor: root.groupSlotColor
 
             SettingsNoteRow {
                 noteIconName: "info"
@@ -535,11 +524,10 @@ PluginSettings {
 
         SettingsGroup {
             width: parent.width
-            slotColor: SettingsMetrics.controlColor
+            slotColor: root.groupSlotColor
 
             SettingsSliderRow {
                 text: I18n.trFor("bongoCat", "Background Opacity")
-                description: I18n.trFor("bongoCat", "Adjust transparency of the desktop widget card.")
                 minimum: 0
                 maximum: 100
                 step: 5
@@ -559,7 +547,6 @@ PluginSettings {
 
             SettingsToggleRow {
                 text: I18n.trFor("bongoCat", "Show Typing Metrics")
-                description: I18n.trFor("bongoCat", "Display live WPM and accuracy underneath the cat on the desktop.")
                 checked: root.desktopShowMetrics
                 modified: root.desktopShowMetrics !== root.defaultDesktopShowMetrics
                 resetByKeys: false
@@ -575,106 +562,41 @@ PluginSettings {
         }
     }
 
-    Column {
-        id: usageSection
-        width: parent ? parent.width : 0
-        spacing: 0
-
-        property bool expanded: true
-
-        SettingsSectionLabel {
-            width: parent.width
-            text: I18n.trFor("bongoCat", "How to Use")
-            collapsible: true
-            expanded: usageSection.expanded
-            onToggleRequested: {
-                usageSection.expanded = !usageSection.expanded;
-                if (root.pluginService)
-                    root.saveValue("usageGuideExpanded", usageSection.expanded);
+    UsageGuideSection {
+        settingsRoot: root
+        title: I18n.trFor("bongoCat", "How to Use")
+        slotColor: root.groupSlotColor
+        items: [
+            {
+                icon: "tune",
+                title: I18n.trFor("bongoCat", "Left-click"),
+                subtitle: I18n.trFor("bongoCat", "Open the settings popout.")
+            },
+            {
+                icon: "bedtime",
+                title: I18n.trFor("bongoCat", "Right-click"),
+                subtitle: I18n.trFor("bongoCat", "Manually toggle Sleep Mode.")
             }
-        }
-
-        SettingsGroup {
-            width: parent.width
-            slotColor: SettingsMetrics.controlColor
-            visible: usageSection.expanded
-
-            Repeater {
-                model: [
-                    {
-                        icon: "tune",
-                        title: I18n.trFor("bongoCat", "Left-click"),
-                        subtitle: I18n.trFor("bongoCat", "Open the settings popout.")
-                    },
-                    {
-                        icon: "bedtime",
-                        title: I18n.trFor("bongoCat", "Right-click"),
-                        subtitle: I18n.trFor("bongoCat", "Manually toggle Sleep Mode.")
-                    }
-                ]
-
-                delegate: SettingsRow {
-                    required property var modelData
-                    iconName: modelData.icon
-                    iconBox: true
-                    title: modelData.title
-                    subtitle: modelData.subtitle
-                }
-            }
-        }
+        ]
     }
 
-    Column {
-        id: creditsSection
-        width: parent ? parent.width : 0
-        spacing: 0
-
-        property bool expanded: true
-
-        SettingsSectionLabel {
-            width: parent.width
-            text: I18n.trFor("bongoCat", "Credits")
-            collapsible: true
-            expanded: creditsSection.expanded
-            onToggleRequested: {
-                creditsSection.expanded = !creditsSection.expanded;
-                if (root.pluginService)
-                    root.saveValue("creditsExpanded", creditsSection.expanded);
+    CreditsSection {
+        settingsRoot: root
+        title: I18n.trFor("bongoCat", "Credits")
+        slotColor: root.groupSlotColor
+        items: [
+            {
+                author: "@StrayRogue",
+                url: "https://x.com/StrayRogue",
+                role: I18n.trFor("bongoCat", "Creator of the original Bongo Cat artwork."),
+                icon: "brush"
+            },
+            {
+                author: "StrawberryMatchaArt",
+                url: "https://www.etsy.com/shop/StrawberryMatchaArt",
+                role: I18n.trFor("bongoCat", "Creator of the Pixel Doodle Bongo Cat artwork."),
+                icon: "palette"
             }
-        }
-
-        SettingsGroup {
-            width: parent.width
-            slotColor: SettingsMetrics.controlColor
-            visible: creditsSection.expanded
-
-            Repeater {
-                model: [
-                    {
-                        author: "@StrayRogue",
-                        url: "https://x.com/StrayRogue",
-                        role: I18n.trFor("bongoCat", "Creator of the original Bongo Cat artwork."),
-                        icon: "brush"
-                    },
-                    {
-                        author: "StrawberryMatchaArt",
-                        url: "https://www.etsy.com/shop/StrawberryMatchaArt",
-                        role: I18n.trFor("bongoCat", "Creator of the Pixel Doodle Bongo Cat artwork."),
-                        icon: "palette"
-                    }
-                ]
-
-                delegate: SettingsRow {
-                    required property var modelData
-                    title: modelData.author
-                    subtitle: modelData.role
-                    iconName: modelData.icon
-                    iconBox: true
-                    clickable: true
-                    showChevron: true
-                    onClicked: Qt.openUrlExternally(modelData.url)
-                }
-            }
-        }
+        ]
     }
 }
